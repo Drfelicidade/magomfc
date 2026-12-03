@@ -49,6 +49,20 @@ for sel,cor in CAIXAS.items():
     rule(sel, 'background-color', cor)
 rule('.question-header', 'color', '#e6edf1')
 rule('.toggle-radio:checked + div, .toggle-radio:checked + div *', 'color', '#fff')
+# Botões de resposta feitos com input.peer + peer-checked:bg-*-600 (ex.: M-CHAT, GDS): as regras !important acima
+# (.bg-gray-50, .border-gray-200) venciam o estado marcado do Tailwind e o botão selecionado ficava igual aos outros.
+TW600 = {'red':'#dc2626','orange':'#ea580c','amber':'#d97706','yellow':'#ca8a04','lime':'#65a30d','green':'#16a34a',
+         'emerald':'#059669','teal':'#0d9488','cyan':'#0891b2','sky':'#0284c7','blue':'#2563eb','indigo':'#4f46e5',
+         'violet':'#7c3aed','purple':'#9333ea','fuchsia':'#c026d3','pink':'#db2777','rose':'#e11d48'}
+for h,c in TW600.items():
+    rule(f'.peer:checked ~ .peer-checked\\:bg-{h}-600', 'background-color', c)
+    rule(f'.peer:checked ~ .peer-checked\\:border-{h}-600', 'border-color', c)
+rule('.peer:checked ~ .peer-checked\\:text-white', 'color', '#fff')
+# Chips de seguimento do M-CHAT: fundo branco fixo no <style> da página destoava do tema e, no hover (pink-50 escuro),
+# o texto cinza-escuro sumia.
+rule('.chip-inactive', 'background-color', '#182329')
+rule('.chip-inactive', 'color', '#cfd9df')
+rule('.chip-inactive', 'border-color', '#3a4d58')
 css = '''/* GERADO por scripts/gerar-tema-escuro.py: não edite à mão.
    Tema escuro para as páginas com Tailwind (CDN). O link usa media="screen and (prefers-color-scheme: dark)"
    e assets/tema.js troca essa media para forçar o modo claro ou escuro (só em tela, não afeta a impressão). */
