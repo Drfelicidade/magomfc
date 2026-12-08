@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receita Tipo A: preencher e imprimir | Mago MFC</title>
+    <!-- seo:inicio -->
+    <meta name="description" content="Preenche a Notificação de Receita A (modelo novo, 225 x 102 mm) e imprime só o texto no papel da gráfica.">
+    <link rel="canonical" href="https://magomfc.com.br/receita-tipo-a.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Mago MFC">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Receita Tipo A: preencher e imprimir | Mago MFC">
+    <meta property="og:description" content="Preenche a Notificação de Receita A (modelo novo, 225 x 102 mm) e imprime só o texto no papel da gráfica.">
+    <meta property="og:url" content="https://magomfc.com.br/receita-tipo-a.html">
+    <!-- seo:fim -->
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .container {
+            max-width: 1000px;
+        }
+        .section-title {
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background-color: #3b82f6;
+            border-radius: 9999px;
+        }
+
+        /* ---------- Folha da receita (medidas reais em mm) ---------- */
+        .folha {
+            position: relative;
+            width: 225mm;
+            height: 102mm;
+            overflow: hidden;
+            background: #fff;
+            color: #000;
+            font-family: Arial, Helvetica, sans-serif;
+            box-sizing: border-box;
+        }
+        .folha.com-modelo {
+            background: #fffbd6 url('assets/receita-tipo-a-modelo.jpg') 0 0 / 225mm 102mm no-repeat;
+        }
+        .folha .camada {
+            position: absolute;
+            inset: 0;
+        }
+        .folha .campo {
+            position: absolute;
+            line-height: 5mm;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            overflow: hidden;
+        }
+        .folha .campo.linha-unica {
+            white-space: nowrap;
+        }
+        /* Na tela, contorno suave das áreas e alerta quando o texto não cabe */
+        #previa .campo { outline: 1px dashed rgba(37, 99, 235, 0.35); }
+        #previa .campo.estourou { outline: 2px solid #dc2626; background: rgba(220, 38, 38, 0.08); }
+
+        .moldura-previa {
+            overflow: hidden;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.15);
+        }
+        .moldura-previa .folha {
+            transform-origin: 0 0;
+        }
+
+        #impressao { display: none; }
+
+        /* ---------- Impressão: só o texto, sem o fundo, página 225 x 102 mm ---------- */
+        @page {
+            size: 225mm 102mm;
+            margin: 0;
+        }
+        @media print {
+            html, body {
+                width: 225mm;
+                height: 102mm;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+                display: block !important;
+                min-height: 0 !important;
+            }
+            body > *:not(#impressao) { display: none !important; }
+            #impressao {
+                display: block !important;
+                position: absolute;
+                top: 0;
+                left: 0;
+            }
+            #impressao .folha {
+                background: none !important;
+                page-break-after: avoid;
+                break-after: avoid;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="assets/tema-escuro.css" media="screen and (prefers-color-scheme: dark)">
+    <script src="assets/tema.js"></script>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+</head>
+<body class="bg-gray-100 min-h-screen p-4">
+    <div class="container mx-auto p-6 sm:p-8 bg-white rounded-3xl shadow-xl space-y-8">
+        <header class="text-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">Receita Tipo A: preencher e imprimir</h1>
+            <p class="text-gray-600 text-lg">
+                Notificação de Receita A no modelo novo da gráfica (225 x 102 mm). Imprime só o texto, nas posições do papel pré-impresso.
+            </p>
+        </header>
+
+        <div class="text-center">
+            <a href="template-download.html" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-gray-600 hover:bg-gray-700 transition duration-300">
+                &larr; Voltar aos modelos de receita
+            </a>
+        </div>
+
+        <!-- Formulário -->
+        <section class="bg-blue-50 p-5 sm:p-6 rounded-2xl border border-blue-200">
+            <h2 class="section-title text-2xl font-bold text-blue-900 mb-5">Dados da receita</h2>
+            <form id="form-receita" class="grid grid-cols-1 md:grid-cols-2 gap-4" autocomplete="off" onsubmit="return false">
+                <label class="block">
+                    <span class="text-sm font-semibold text-gray-700">Data</span>
+                    <input type="date" id="data" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
+                </label>
+                <label class="block">
+                    <span class="text-sm font-semibold text-gray-700">CPF ou passaporte do paciente <span class="font-normal text-gray-500">(opcional)</span></span>
+                    <input type="text" id="cpf" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
+                </label>
+                <label class="block md:col-span-2">
+                    <span class="text-sm font-semibold text-gray-700">Nome do paciente</span>
+                    <input type="text" id="paciente" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
+                </label>
+                <label class="block md:col-span-2">
+                    <span class="text-sm font-semibold text-gray-700">Endereço completo</span>
+                    <textarea id="endereco" rows="2" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"></textarea>
+                </label>
+                <label class="block md:col-span-2">
+                    <span class="text-sm font-semibold text-gray-700">Nome do medicamento</span>
+                    <input type="text" id="medicamento" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900" placeholder="Ex.: Cloridrato de metadona">
+                </label>
+                <label class="block">
+                    <span class="text-sm font-semibold text-gray-700">Concentração</span>
+                    <input type="text" id="concentracao" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900" placeholder="Ex.: 10 mg">
+                </label>
+                <label class="block">
+                    <span class="text-sm font-semibold text-gray-700">Forma farmacêutica</span>
+                    <input type="text" id="forma" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900" placeholder="Ex.: Comprimido">
+                </label>
+                <label class="block md:col-span-2">
+                    <span class="text-sm font-semibold text-gray-700">Quantidade</span>
+                    <input type="text" id="quantidade" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900" placeholder="Ex.: 60 (sessenta) comprimidos">
+                </label>
+                <label class="block md:col-span-2">
+                    <span class="text-sm font-semibold text-gray-700">Posologia</span>
+                    <textarea id="posologia" rows="2" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900" placeholder="Ex.: Tomar 1 comprimido de 12 em 12 horas por 30 dias"></textarea>
+                </label>
+            </form>
+            <p class="text-sm text-gray-600 mt-4">
+                Os campos de identificação do comprador e a assinatura ficam em branco, para preenchimento à mão. Os dados do paciente não são salvos.
+            </p>
+        </section>
+
+        <!-- Pré-visualização -->
+        <section class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="section-title text-2xl font-bold text-gray-800">Pré-visualização</h2>
+                <label class="inline-flex items-center gap-2 text-gray-700">
+                    <input type="checkbox" id="mostrar-modelo" checked class="h-4 w-4">
+                    Mostrar o modelo ao fundo (só na tela)
+                </label>
+            </div>
+            <div id="moldura" class="moldura-previa">
+                <div id="previa" class="folha com-modelo"></div>
+            </div>
+            <p id="alerta-estouro" class="hidden text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
+                Algum texto não cabe no espaço do papel (marcado em vermelho). Encurte o texto ou diminua a fonte.
+            </p>
+            <div class="flex flex-wrap gap-3 justify-center">
+                <button type="button" id="btn-imprimir" class="px-8 py-3 rounded-lg shadow-md text-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 transition">Imprimir receita</button>
+                <button type="button" id="btn-limpar" class="px-6 py-3 rounded-lg text-base font-medium text-gray-700 bg-gray-200 hover:bg-gray-300 transition">Limpar campos</button>
+            </div>
+        </section>
+
+        <!-- Ajuste fino -->
+        <section class="bg-gray-50 p-5 sm:p-6 rounded-2xl border border-gray-200">
+            <h2 class="section-title text-xl font-bold text-gray-800 mb-4">Ajuste fino da impressora</h2>
+            <p class="text-sm text-gray-600 mb-4">
+                Se o texto sair deslocado no papel, ajuste aqui. Valores positivos movem o texto para a direita (X) e para baixo (Y). Os ajustes ficam salvos neste navegador.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <label class="block">
+                    <span class="text-sm font-semibold text-gray-700">Deslocamento X (mm)</span>
+                    <input type="number" id="ajuste-x" step="0.5" min="-30" max="30" value="0" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
+                </label>
+                <label class="block">
+                    <span class="text-sm font-semibold text-gray-700">Deslocamento Y (mm)</span>
+                    <input type="number" id="ajuste-y" step="0.5" min="-30" max="30" value="0" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
+                </label>
+                <label class="block">
+                    <span class="text-sm font-semibold text-gray-700">Tamanho da fonte (pt)</span>
+                    <input type="number" id="ajuste-fonte" step="0.5" min="7" max="16" value="10" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
+                </label>
+            </div>
+            <div class="mt-4">
+                <button type="button" id="btn-restaurar" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 bg-gray-200 hover:bg-gray-300 transition">Restaurar padrão</button>
+            </div>
+        </section>
+
+        <section class="bg-amber-50 p-5 sm:p-6 rounded-2xl border border-amber-200 text-gray-700">
+            <h2 class="text-lg font-bold text-amber-900 mb-2">Como imprimir</h2>
+            <ol class="list-decimal pl-5 space-y-1 text-sm">
+                <li>Coloque a receita na bandeja de alimentação manual (frontal) da impressora, com o lado impresso voltado para cima ou para baixo, conforme o modelo da impressora.</li>
+                <li>Na janela de impressão, deixe a <strong>escala em 100%</strong> (ou “Tamanho real”) e as <strong>margens em “Nenhuma”</strong>. Desmarque “Cabeçalhos e rodapés”.</li>
+                <li>Se a impressora pedir o tamanho do papel, use o tamanho personalizado de <strong>225 x 102 mm</strong> e a bandeja manual.</li>
+                <li>Faça um teste em papel comum, sobreponha à receita contra a luz e, se precisar, corrija com o ajuste fino.</li>
+            </ol>
+            <p class="text-xs text-gray-500 mt-3">Funciona melhor no Google Chrome ou no Microsoft Edge, que respeitam o tamanho de página definido.</p>
+        </section>
+
+        <footer class="text-center text-gray-500 text-sm">
+            <p>&copy; 2024 Ferramentas Médicas. Todos os direitos reservados.</p>
+        </footer>
+    </div>
+
+    <!-- Cópia usada apenas na impressão (sem fundo, sem contornos) -->
+    <div id="impressao" aria-hidden="true">
+        <div class="folha"></div>
+    </div>
+
+<script>
+(function () {
+    // Posições em mm a partir do canto superior esquerdo do papel (225 x 102 mm), medidas no modelo novo da gráfica.
+    // recuo = espaço do rótulo impresso na primeira linha; as linhas seguintes começam em "esq".
+    var CAMPOS = [
+        { id: 'data',         esq: 13,    topo: 28.7, larg: 38,   alt: 5,  unica: true },
+        { id: 'paciente',     esq: 2.5,   topo: 56.2, larg: 52,   alt: 10, recuo: 9.5 },
+        { id: 'cpf',          esq: 21,    topo: 69,   larg: 33,   alt: 5,  unica: true },
+        { id: 'endereco',     esq: 2.5,   topo: 77,   larg: 52,   alt: 10, recuo: 19.5 },
+        { id: 'medicamento',  esq: 147.5, topo: 15.9, larg: 71.5, alt: 12, recuo: 20.5 },
+        { id: 'concentracao', esq: 147.5, topo: 29,   larg: 71.5, alt: 12, recuo: 14.5 },
+        { id: 'forma',        esq: 147.5, topo: 42.6, larg: 71.5, alt: 12, recuo: 19.8 },
+        { id: 'quantidade',   esq: 147.5, topo: 56.2, larg: 71.5, alt: 12, recuo: 11.2 },
+        { id: 'posologia',    esq: 147.5, topo: 69.5, larg: 71.5, alt: 14, recuo: 10.3 }
+    ];
+    var CHAVE = 'mago-receita-a-ajustes';
+    var PADRAO = { x: 0, y: 0, fonte: 10 };
+    var $ = function (id) { return document.getElementById(id); };
+    var previa = $('previa');
+    var impressa = document.querySelector('#impressao .folha');
+
+    function lerAjustes() {
+        try {
+            var v = JSON.parse(localStorage.getItem(CHAVE) || '{}');
+            return {
+                x: isFinite(v.x) ? +v.x : PADRAO.x,
+                y: isFinite(v.y) ? +v.y : PADRAO.y,
+                fonte: isFinite(v.fonte) && v.fonte > 0 ? +v.fonte : PADRAO.fonte
+            };
+        } catch (e) { return Object.assign({}, PADRAO); }
+    }
+    function gravarAjustes(a) {
+        try { localStorage.setItem(CHAVE, JSON.stringify(a)); } catch (e) { /* sem armazenamento */ }
+    }
+    function ajustesDaTela() {
+        var n = function (id, p) { var v = parseFloat(String($(id).value).replace(',', '.')); return isFinite(v) ? v : p; };
+        return { x: n('ajuste-x', 0), y: n('ajuste-y', 0), fonte: Math.min(16, Math.max(7, n('ajuste-fonte', PADRAO.fonte))) };
+    }
+
+    function dataBR(iso) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+        return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
+    }
+    function hojeISO() {
+        var d = new Date();
+        var z = function (n) { return (n < 10 ? '0' : '') + n; };
+        return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+    }
+    function valor(id) {
+        var v = $(id).value;
+        return id === 'data' ? dataBR(v) : v.replace(/\s+$/, '');
+    }
+
+    function montar(folha) {
+        var camada = document.createElement('div');
+        camada.className = 'camada';
+        CAMPOS.forEach(function (c) {
+            var el = document.createElement('div');
+            el.className = 'campo' + (c.unica ? ' linha-unica' : '');
+            el.dataset.campo = c.id;
+            el.style.left = c.esq + 'mm';
+            el.style.top = c.topo + 'mm';
+            el.style.width = c.larg + 'mm';
+            el.style.height = c.alt + 'mm';
+            if (c.recuo) el.style.textIndent = c.recuo + 'mm';
+            camada.appendChild(el);
+        });
+        folha.appendChild(camada);
+    }
+    montar(previa);
+    montar(impressa);
+
+    function atualizar() {
+        var a = ajustesDaTela();
+        gravarAjustes(a);
+        var estourou = false;
+        [previa, impressa].forEach(function (folha) {
+            var camada = folha.querySelector('.camada');
+            camada.style.transform = 'translate(' + a.x + 'mm,' + a.y + 'mm)';
+            camada.style.fontSize = a.fonte + 'pt';
+            CAMPOS.forEach(function (c) {
+                var el = camada.querySelector('[data-campo="' + c.id + '"]');
+                el.textContent = valor(c.id);
+                if (folha === previa) {
+                    var fora = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+                    el.classList.toggle('estourou', fora);
+                    estourou = estourou || fora;
+                }
+            });
+        });
+        $('alerta-estouro').classList.toggle('hidden', !estourou);
+    }
+
+    // A prévia tem o tamanho real em mm; reduz para caber na largura da tela.
+    function escalar() {
+        previa.style.transform = 'none';
+        var larguraReal = previa.offsetWidth, alturaReal = previa.offsetHeight;
+        var disponivel = $('moldura').parentElement.clientWidth;
+        var k = Math.min(1, disponivel / larguraReal);
+        previa.style.transform = 'scale(' + k + ')';
+        $('moldura').style.width = (larguraReal * k) + 'px';
+        $('moldura').style.height = (alturaReal * k) + 'px';
+        $('moldura').style.margin = '0 auto';
+    }
+
+    var aj = lerAjustes();
+    $('ajuste-x').value = aj.x;
+    $('ajuste-y').value = aj.y;
+    $('ajuste-fonte').value = aj.fonte;
+    $('data').value = hojeISO();
+
+    document.querySelectorAll('#form-receita input, #form-receita textarea, #ajuste-x, #ajuste-y, #ajuste-fonte')
+        .forEach(function (el) { el.addEventListener('input', atualizar); });
+    $('mostrar-modelo').addEventListener('change', function () {
+        previa.classList.toggle('com-modelo', this.checked);
+    });
+    $('btn-restaurar').addEventListener('click', function () {
+        $('ajuste-x').value = PADRAO.x;
+        $('ajuste-y').value = PADRAO.y;
+        $('ajuste-fonte').value = PADRAO.fonte;
+        atualizar();
+    });
+    $('btn-limpar').addEventListener('click', function () {
+        ['paciente', 'cpf', 'endereco', 'medicamento', 'concentracao', 'forma', 'quantidade', 'posologia']
+            .forEach(function (id) { $(id).value = ''; });
+        $('data').value = hojeISO();
+        atualizar();
+    });
+    $('btn-imprimir').addEventListener('click', function () { atualizar(); window.print(); });
+    window.addEventListener('resize', escalar);
+
+    escalar();
+    atualizar();
+})();
+</script>
+<script src="assets/aviso.js" defer></script>
+<script src="assets/apoio.js" defer></script>
+<script src="assets/contato.js" defer></script>
+</body>
+</html>
