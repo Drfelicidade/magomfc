@@ -368,6 +368,7 @@
         <div class="folha"></div>
     </div>
 
+<script src="assets/receitas-catalogo.js"></script>
 <script>
 (function () {
     // Modelos de papel. Posições em mm a partir do canto superior esquerdo de cada receita, medidas nas digitalizações.
@@ -690,40 +691,29 @@
     window.addEventListener('resize', escalar);
 
     // ---------- Sugestões de preenchimento ----------
-    // Lista base. Receita B: psicotrópicos da lista B1; Receita B2: anorexígenos da lista B2 (Portaria SVS/MS 344/98 e atualizações).
-    // Confira sempre a apresentação disponível na farmácia/REMUME.
-    var CATALOGO = [
-        { nome: 'Clonazepam', modelo: 'B', dose: ['0,5 mg', '2 mg', '2,5 mg/mL'], formas: ['Comprimido', 'Solução oral (gotas)'],
-          poso: ['Tomar 1 comprimido por via oral à noite', 'Tomar 1/2 comprimido por via oral à noite', 'Tomar 1 comprimido por via oral de 12 em 12 horas', 'Tomar 5 gotas por via oral à noite']},
-        { nome: 'Diazepam', modelo: 'B', dose: ['5 mg', '10 mg'], formas: ['Comprimido'],
-          poso: ['Tomar 1 comprimido por via oral à noite', 'Tomar 1 comprimido por via oral de 12 em 12 horas', 'Tomar 1 comprimido por via oral de 8 em 8 horas']},
-        { nome: 'Alprazolam', modelo: 'B', dose: ['0,25 mg', '0,5 mg', '1 mg', '2 mg'], formas: ['Comprimido'],
-          poso: ['Tomar 1 comprimido por via oral à noite', 'Tomar 1 comprimido por via oral de 12 em 12 horas']},
-        { nome: 'Lorazepam', modelo: 'B', dose: ['1 mg', '2 mg'], formas: ['Comprimido'],
-          poso: ['Tomar 1 comprimido por via oral à noite', 'Tomar 1 comprimido por via oral de 12 em 12 horas']},
-        { nome: 'Bromazepam', modelo: 'B', dose: ['3 mg', '6 mg'], formas: ['Comprimido'],
-          poso: ['Tomar 1 comprimido por via oral à noite', 'Tomar 1 comprimido por via oral de 12 em 12 horas']},
-        { nome: 'Clobazam', modelo: 'B', dose: ['10 mg', '20 mg'], formas: ['Comprimido'],
-          poso: ['Tomar 1 comprimido por via oral à noite', 'Tomar 1 comprimido por via oral de 12 em 12 horas']},
-        { nome: 'Nitrazepam', modelo: 'B', dose: ['5 mg'], formas: ['Comprimido'],
-          poso: ['Tomar 1 comprimido por via oral à noite']},
-        { nome: 'Fenobarbital', modelo: 'B', dose: ['50 mg', '100 mg', '40 mg/mL'], formas: ['Comprimido', 'Solução oral (gotas)'],
-          poso: ['Tomar 1 comprimido por via oral à noite', 'Tomar 1 comprimido por via oral de 12 em 12 horas']},
-        { nome: 'Hemitartarato de zolpidem', modelo: 'B', dose: ['5 mg', '10 mg', '6,25 mg (liberação prolongada)', '12,5 mg (liberação prolongada)'], formas: ['Comprimido', 'Comprimido sublingual', 'Comprimido de liberação prolongada'],
-          poso: ['Tomar 1 comprimido por via oral ao deitar', 'Tomar 1/2 comprimido por via oral ao deitar']},
-        { nome: 'Midazolam', modelo: 'B', dose: ['7,5 mg', '15 mg'], formas: ['Comprimido'],
-          poso: ['Tomar 1 comprimido por via oral ao deitar']},
-        { nome: 'Cloridrato de sibutramina', modelo: 'B2', dose: ['10 mg', '15 mg'], formas: ['Cápsula'],
-          poso: ['Tomar 1 cápsula por via oral pela manhã']},
-        { nome: 'Cloridrato de anfepramona', modelo: 'B2', dose: ['25 mg', '75 mg (liberação prolongada)'], formas: ['Comprimido', 'Comprimido de liberação prolongada'],
-          poso: ['Tomar 1 comprimido por via oral pela manhã', 'Tomar 1 comprimido por via oral antes do café da manhã e 1 antes do almoço']},
-        { nome: 'Femproporex', modelo: 'B2', dose: ['25 mg'], formas: ['Cápsula'],
-          poso: ['Tomar 1 cápsula por via oral pela manhã']},
-        { nome: 'Mazindol', modelo: 'B2', dose: ['1 mg', '2 mg'], formas: ['Comprimido'],
-          poso: ['Tomar 1 comprimido por via oral pela manhã']}
-    ];
-    var POSO_GERAIS = ['Tomar 1 comprimido por via oral à noite', 'Tomar 1 comprimido por via oral de 12 em 12 horas', 'Tomar 1 comprimido por via oral de 8 em 8 horas', 'Tomar 1 comprimido por via oral pela manhã'];
-    var QTDS = [10, 15, 20, 28, 30, 45, 60, 90];
+    // A lista de medicamentos e a lógica de apresentações ficam em assets/receitas-catalogo.js (compartilhado com a outra página de receita).
+    var C = window.ReceitasCatalogo;
+    var textoQtd = C.textoQtd;
+    // Do histórico, só os valores coerentes com as apresentações escolhidas (ou com a unidade, se o medicamento não está na lista).
+    function doHistorico(valores, aps, unidade) { return C.filtrarPorApresentacao(valores, aps, unidade); }
+    // Doses do histórico que existem nas apresentações compatíveis (ou doses fora da lista, digitadas à mão).
+    function dosesDoHistorico(valores, cat, aps) {
+        if (!cat) return valores;
+        var todas = C.doses(cat.apres).map(C.norm), ok = C.doses(aps).map(C.norm);
+        return valores.filter(function (v) { var n = C.norm(v); return ok.indexOf(n) >= 0 || todas.indexOf(n) < 0; });
+    }
+    // Dose do medicamento citada num texto livre (ex.: "30 (trinta) comprimidos de 10 mg").
+    function doseNoTexto(cat, texto) {
+        if (!cat || !texto) return '';
+        var t = ' ' + C.norm(texto).replace(/\s+/g, '') + ' ';
+        var achada = '';
+        C.doses(cat.apres).forEach(function (d) {
+            var n = C.norm(d).replace(/\s+/g, '');
+            var i = t.indexOf(n);
+            if (i >= 0 && !/[0-9,.]/.test(t.charAt(i - 1)) && n.length > achada.length) achada = d;
+        });
+        return achada;
+    }
     var CAMPOS_DADOS = ['data', 'paciente', 'endereco', 'medicamento', 'qtd-forma', 'dose', 'posologia'];
 
     var norm = function (t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); };
@@ -736,37 +726,6 @@
         var dl = $(id);
         dl.textContent = '';
         unicos(valores).slice(0, 60).forEach(function (v) { var o = document.createElement('option'); o.value = v; dl.appendChild(o); });
-    }
-
-    var UNID = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
-    var DEZ = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
-    var CEM = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
-    function extenso(n, fem) {
-        if (n === 0) return 'zero';
-        if (n === 100) return 'cem';
-        var p = [], c = Math.floor(n / 100), r = n % 100;
-        if (c) p.push(CEM[c]);
-        if (r) {
-            if (r < 20) p.push(UNID[r]);
-            else p.push(DEZ[Math.floor(r / 10)] + (r % 10 ? ' e ' + UNID[r % 10] : ''));
-        }
-        var t = p.join(' e ');
-        if (fem) t = t.replace(/\bum$/, 'uma').replace(/\bdois$/, 'duas').replace(/entos\b/g, 'entas');
-        return t;
-    }
-    // unidade da quantidade conforme a forma farmacêutica: [singular, plural, feminino]
-    function unidade(forma) {
-        var f = norm(forma);
-        if (/capsula/.test(f)) return ['cápsula', 'cápsulas', true];
-        if (/adesivo/.test(f)) return ['adesivo', 'adesivos', false];
-        if (/ampola|injet/.test(f)) return ['ampola', 'ampolas', true];
-        if (/solucao|gota|xarope|frasco/.test(f)) return ['frasco', 'frascos', false];
-        if (/sublingual/.test(f)) return ['comprimido sublingual', 'comprimidos sublinguais', false];
-        return ['comprimido', 'comprimidos', false];
-    }
-    function textoQtd(n, forma) {
-        var u = unidade(forma);
-        return n + ' (' + extenso(n, u[2]) + ') ' + (n === 1 ? u[0] : u[1]);
     }
 
     // O histórico fica na conta do usuário (Firebase, mesmo login do Leitor de Exames).
@@ -822,16 +781,9 @@
         $('hist-conteudo').classList.toggle('hidden', estado !== 'conteudo');
     }
 
-    function catalogoDe(nome) {
-        var n = norm(nome);
-        if (!n) return null;
-        for (var i = 0; i < CATALOGO.length; i++) if (norm(CATALOGO[i].nome) === n) return CATALOGO[i];
-        for (i = 0; i < CATALOGO.length; i++) if (norm(CATALOGO[i].nome).indexOf(n) >= 0 || n.indexOf(norm(CATALOGO[i].nome).split(' ').pop()) >= 0) return CATALOGO[i];
-        return null;
-    }
     function atualizarSugestoes() {
         var h = lerHistorico().map(function (e) { return e.d || {}; });
-        var med = $('medicamento').value, cat = catalogoDe(med);
+        var med = $('medicamento').value, cat = C.buscar(med);
         var mesmoMed = med ? h.filter(function (d) { return norm(d.medicamento) === norm(med); }) : h;
         var pega = function (lista, k) { return lista.map(function (d) { return d[k]; }); };
         preencherLista('sug-paciente', pega(h, 'paciente'));
@@ -839,17 +791,20 @@
         var doPac = pac ? h.filter(function (d) { return norm(d.paciente) === pac; }) : h;
         preencherLista('sug-endereco', pega(doPac, 'endereco'));
         // medicamentos do modelo escolhido primeiro (B1 na receita B, anorexígenos na B2)
-        var doModelo = CATALOGO.filter(function (c) { return c.modelo === modelo; }).concat(CATALOGO.filter(function (c) { return c.modelo !== modelo; }));
-        preencherLista('sug-medicamento', pega(h, 'medicamento').concat(doModelo.map(function (c) { return c.nome; })));
-        preencherLista('sug-dose', pega(mesmoMed, 'dose').concat(cat ? cat.dose : []));
-        preencherLista('sug-posologia', pega(mesmoMed, 'posologia').concat(cat ? cat.poso : [], POSO_GERAIS));
-        // "Quantidade e forma farmacêutica" em campo único: ex. 30 (trinta) comprimidos
-        var formas = cat ? cat.formas : ['Comprimido', 'Cápsula'];
-        var dig = parseInt($('qtd-forma').value, 10);
-        var qtds = dig > 0 && dig < 1000 ? [dig] : QTDS;
-        var sugQF = [];
-        qtds.forEach(function (n) { formas.forEach(function (f) { sugQF.push(textoQtd(n, f)); }); });
-        preencherLista('sug-qtd-forma', pega(mesmoMed, 'qtd-forma').concat(sugQF));
+        preencherLista('sug-medicamento', pega(h, 'medicamento').concat(C.nomes(modelo)));
+        // Cada campo sugere só o que combina com os outros já preenchidos (ex.: gotas -> posologia em gotas).
+        var qf = $('qtd-forma').value, dose = $('dose').value, poso = $('posologia').value;
+        var uni = C.unidadeDoTexto(qf) || C.unidadeDoTexto(poso);
+        var apsDose = C.apresentacoes(cat, { textos: [qf, poso] });
+        var apsQtd = C.apresentacoes(cat, { textos: [poso], dose: dose });
+        var apsPoso = C.apresentacoes(cat, { textos: [qf], dose: dose });
+        preencherLista('sug-dose', dosesDoHistorico(pega(mesmoMed, 'dose'), cat, apsDose).concat(C.doses(apsDose)));
+        var dig = parseInt(qf, 10);
+        var qtds = cat ? C.quantidades(apsQtd, dig)
+            : C.quantidades(uni ? [{ forma: uni === 'capsula' ? 'Cápsula' : uni === 'solucao' ? 'Solução oral' : uni }] : [{ forma: 'Comprimido' }, { forma: 'Cápsula' }], dig);
+        preencherLista('sug-qtd-forma', doHistorico(pega(mesmoMed, 'qtd-forma'), cat ? apsQtd : null, C.unidadeDoTexto(poso)).concat(qtds));
+        preencherLista('sug-posologia', doHistorico(pega(mesmoMed, 'posologia'), cat ? apsPoso : null, C.unidadeDoTexto(qf))
+            .concat(cat ? C.posologias(apsPoso) : C.posologiasGerais(C.unidadeDoTexto(qf))));
     }
     // Ao escolher um paciente já atendido, completa CPF e endereço da receita mais recente dele.
     function completarPaciente() {
@@ -926,7 +881,7 @@
         $('form-receita').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    ['paciente', 'medicamento', 'qtd-forma'].forEach(function (id) { $(id).addEventListener('input', atualizarSugestoes); });
+    ['paciente', 'medicamento', 'qtd-forma', 'dose', 'posologia'].forEach(function (id) { $(id).addEventListener('input', atualizarSugestoes); });
     $('paciente').addEventListener('change', completarPaciente);
     $('medicamento').addEventListener('change', atualizarSugestoes);
     $('hist-busca').addEventListener('input', mostrarHistorico);
