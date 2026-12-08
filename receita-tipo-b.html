@@ -53,11 +53,12 @@
         .folha.com-modelo {
             background: #fffbd6 var(--fundo) 0 0 / 100% 100% no-repeat;
         }
-        .folha .campo.base {
+        .folha .campo.base, .folha .campo.meio {
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
         }
+        .folha .campo.meio { justify-content: center; }
         /* Escolha do modelo de receita */
         .cartao-modelo { border: 2px solid #e5e7eb; transition: border-color .2s, box-shadow .2s; }
         .cartao-modelo:hover { border-color: #93c5fd; }
@@ -373,7 +374,8 @@
 (function () {
     // Modelos de papel. Posições em mm a partir do canto superior esquerdo de cada receita, medidas nas digitalizações.
     // Campo: de = id do campo do formulário (ou função que devolve o texto); recuo = espaço do rótulo na 1ª linha;
-    // lh = altura da linha em mm (para acompanhar o espaçamento das linhas do papel); centro = texto centralizado;
+    // lh = altura da linha em mm (para acompanhar o espaçamento das linhas do papel); centro = texto centralizado na largura;
+    // meio = texto centralizado na altura do quadro;
     // unica = uma linha só (a fonte diminui sozinha se não couber); base = texto alinhado por baixo, sobre a linha do papel.
     var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
     function parteData(i) {
@@ -394,10 +396,10 @@
                 { id: 'ano',         de: parteData(2), esq: 36.2,  topo: 36,   larg: 8,    alt: 5, unica: true, centro: true },
                 { id: 'paciente',    esq: 48.9,  topo: 35.1, larg: 54.5, alt: 13.1, lh: 6.55, recuo: 9.3 },
                 { id: 'endereco',    esq: 48.9,  topo: 48.2, larg: 54.5, alt: 13.1, lh: 6.55, recuo: 10.3 },
-                { id: 'medicamento', esq: 105.4, topo: 7.4,  larg: 40.8, alt: 10 },
-                { id: 'qtd-forma',   esq: 105.4, topo: 23.2, larg: 40.8, alt: 10 },
-                { id: 'dose',        esq: 105.4, topo: 38.9, larg: 40.8, alt: 10 },
-                { id: 'posologia',   esq: 105.4, topo: 54.7, larg: 40.8, alt: 10 }
+                { id: 'medicamento', esq: 105.4, topo: 7.4,  larg: 40.8, alt: 10, centro: true, meio: true },
+                { id: 'qtd-forma',   esq: 105.4, topo: 23.2, larg: 40.8, alt: 10, centro: true, meio: true },
+                { id: 'dose',        esq: 105.4, topo: 38.9, larg: 40.8, alt: 10, centro: true, meio: true },
+                { id: 'posologia',   esq: 105.4, topo: 54.7, larg: 40.8, alt: 10, centro: true, meio: true }
             ],
             // Linhas e caixas do modelo, impressas só na folha de calibração. h = [x1, x2, y]; v = [x, y1, y2]
             linhas: {
@@ -420,10 +422,10 @@
                 { id: 'ano',         de: parteData(2), esq: 31.8,  topo: 36.1, larg: 10.2, alt: 5, unica: true, centro: true },
                 { id: 'paciente',    esq: 45,    topo: 35.3, larg: 72,   alt: 13,  lh: 6.5, recuo: 11.6 },
                 { id: 'endereco',    esq: 45,    topo: 48.3, larg: 72,   alt: 13,  lh: 6.5, recuo: 11.3 },
-                { id: 'medicamento', esq: 119.4, topo: 11.2, larg: 32.2, alt: 9.2, lh: 4.6 },
-                { id: 'qtd-forma',   esq: 119.4, topo: 26.2, larg: 32.2, alt: 9.2, lh: 4.6 },
-                { id: 'dose',        esq: 119.4, topo: 41.2, larg: 32.2, alt: 9.2, lh: 4.6 },
-                { id: 'posologia',   esq: 119.4, topo: 55.7, larg: 32.2, alt: 9.2, lh: 4.6 }
+                { id: 'medicamento', esq: 119.4, topo: 11.2, larg: 32.2, alt: 9.2, lh: 4.6, centro: true, meio: true },
+                { id: 'qtd-forma',   esq: 119.4, topo: 26.2, larg: 32.2, alt: 9.2, lh: 4.6, centro: true, meio: true },
+                { id: 'dose',        esq: 119.4, topo: 41.2, larg: 32.2, alt: 9.2, lh: 4.6, centro: true, meio: true },
+                { id: 'posologia',   esq: 119.4, topo: 55.7, larg: 32.2, alt: 9.2, lh: 4.6, centro: true, meio: true }
             ],
             linhas: {
                 h: [[1.4, 9.5, 40.6], [13.5, 27.7, 40.6], [31.8, 42, 40.6], [56.1, 117.1, 40.6], [45, 117.1, 47],
@@ -514,7 +516,7 @@
         camada.className = 'camada';
         M().campos.forEach(function (c) {
             var el = document.createElement('div');
-            el.className = 'campo' + (c.unica ? ' linha-unica' : '') + (c.base ? ' base' : '');
+            el.className = 'campo' + (c.unica ? ' linha-unica' : '') + (c.base ? ' base' : '') + (c.meio ? ' meio' : '');
             el.dataset.campo = c.id;
             el.style.left = c.esq + 'mm';
             el.style.top = c.topo + 'mm';
@@ -523,7 +525,7 @@
             if (c.recuo) el.style.textIndent = c.recuo + 'mm';
             if (c.lh) el.style.lineHeight = c.lh + 'mm';
             if (c.centro) el.style.textAlign = 'center';
-            if (c.base) el.appendChild(document.createElement('span'));
+            if (c.base || c.meio) el.appendChild(document.createElement('span'));
             camada.appendChild(el);
         });
         if (comCalibracao) camada.appendChild(montarCalibracao());
@@ -580,7 +582,7 @@
 
     function transbordou(el) {
         var s = el.firstElementChild;
-        if (s && el.classList.contains('base')) return s.offsetHeight > el.clientHeight + 1 || s.scrollWidth > el.clientWidth + 1;
+        if (s && (el.classList.contains('base') || el.classList.contains('meio'))) return s.offsetHeight > el.clientHeight + 1 || s.scrollWidth > el.clientWidth + 1;
         return el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
     }
     function atualizar() {
@@ -598,7 +600,7 @@
             var elP = camP.querySelector('[data-campo="' + c.id + '"]');
             var elI = camI.querySelector('[data-campo="' + c.id + '"]');
             [elP, elI].forEach(function (el) {
-                if (c.base) el.firstElementChild.textContent = txt; else el.textContent = txt;
+                if (c.base || c.meio) el.firstElementChild.textContent = txt; else el.textContent = txt;
                 el.style.fontSize = '';
             });
             // Se não couber, reduz a fonte deste campo (até 7 pt); a medida é feita na prévia e copiada para a impressão.
