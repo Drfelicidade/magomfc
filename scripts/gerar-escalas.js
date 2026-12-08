@@ -824,3 +824,222 @@ function atualizar() {
     'Gravas S et al. EAU Guidelines on the management of non-neurogenic male LUTS (atualização anual).'
   ]
 });
+
+// ======================= Câncer de pele: ABCDE, 7 pontos, CBC/CEC =======================
+const secao = (titulo, sub) => `        <h2 class="text-xl font-bold text-fuchsia-900 border-l-4 border-fuchsia-500 pl-3 pt-2">${titulo}</h2>${sub ? `\n        <p class="text-sm text-gray-600">${sub}</p>` : ''}`;
+const subres = id => `        <div id="${id}" class="hidden p-4 rounded-2xl border-2 space-y-1" aria-live="polite"></div>`;
+pagina({
+  arquivo: 'triagem-cancer-pele.html',
+  titulo: 'Lesões de pele suspeitas: ABCDE, 7 pontos e CBC/CEC',
+  sub: 'Apoio à suspeita de melanoma, carcinoma basocelular e carcinoma espinocelular na APS',
+  hue: 'fuchsia',
+  corpo: [
+    nota('Apoio à decisão, <strong>não faz diagnóstico</strong>. Só a histologia confirma câncer de pele. Nenhuma regra abaixo tem sensibilidade de 100%: na dúvida, biópsia ou encaminhamento. Marque apenas o que se aplica à lesão avaliada.'),
+
+    secao('1. Lesão pigmentada: regra ABCDE', 'Para pintas e lesões pigmentadas. Orienta o olhar, mas não tem ponto de corte validado para encaminhamento: para isso, use a lista de 7 pontos (seção 2).'),
+    check('a', 'A, Assimetria', 'Metades diferentes em forma ou cor, em dois eixos.'),
+    check('b', 'B, Bordas irregulares', 'Contorno irregular, entalhado ou mal definido.'),
+    check('c', 'C, Cor variada', 'Duas ou mais cores (castanho, preto, azul, vermelho, branco). Escurecimento central simétrico não conta.'),
+    check('d', 'D, Diâmetro de 6 mm ou mais', 'Melanomas iniciais podem ser menores.'),
+    check('e', 'E, Evolução', 'Mudança relatada ou documentada de tamanho, forma, cor ou elevação, ou sintoma novo (sangramento, crosta, prurido).'),
+    '        <p class="font-semibold text-gray-800">Sinais de alerta que independem do ABCDE</p>',
+    check('patinho', 'Sinal do "patinho feio"', 'A lesão é diferente das outras pintas do próprio paciente (mais escura, maior, mais clara, isolada).'),
+    check('nova40', 'Pinta nova em pessoa com 40 anos ou mais'),
+    check('efg', 'Lesão Elevada, Firme e em crescimento (Growing) há mais de 1 mês (EFG)', 'Melanoma nodular e amelanótico (pode ser rosado ou da cor da pele) muitas vezes não cumpre o ABCD.'),
+    subres('res-abcde'),
+
+    secao('2. Lista de 7 pontos de Glasgow (ponderada)', 'Para lesão pigmentada suspeita. É a regra que o NICE usa para decidir o encaminhamento urgente (3 pontos ou mais).'),
+    '        <p class="font-semibold text-gray-800">Critérios maiores (2 pontos cada)</p>',
+    check('g1', 'Mudança de tamanho'),
+    check('g2', 'Forma irregular (bordas irregulares)'),
+    check('g3', 'Cor irregular (pigmentação irregular)'),
+    '        <p class="font-semibold text-gray-800">Critérios menores (1 ponto cada)</p>',
+    check('g4', 'Maior diâmetro de 7 mm ou mais'),
+    check('g5', 'Inflamação'),
+    check('g6', 'Exsudação ou crosta'),
+    check('g7', 'Alteração de sensibilidade (inclui prurido)'),
+    subres('res-7p'),
+
+    secao('3. Suspeita clínica de carcinoma basocelular (CBC)', 'Características clínicas das diretrizes escocesas de encaminhamento (SRG). Mais comum em áreas fotoexpostas, crescimento lento.'),
+    check('cbc1', 'Nódulo perolado ou de aspecto céreo, com bordas elevadas e brilhantes'),
+    check('cbc2', 'Úlcera com borda elevada e enrolada (perolada)'),
+    check('cbc3', 'Placa avermelhada, às vezes descamativa, que não melhora com tratamento tópico (CBC superficial)'),
+    check('cbc4', 'Lesão semelhante a cicatriz, endurecida ou retraída, sem trauma prévio (CBC esclerodermiforme)'),
+    check('cbc5', 'Vasos finos visíveis na superfície (telangiectasias) ou sangramento espontâneo, "ferida que não cicatriza"'),
+    '        <p class="font-semibold text-gray-800">Se suspeita de CBC</p>',
+    check('cbcrisco', 'Localização ou tamanho de risco', 'Região periocular, nariz, lábios, orelha ou conduto auditivo, ou lesão grande, ou invasão de estruturas (nervo, vaso).'),
+    subres('res-cbc'),
+
+    secao('4. Suspeita clínica de carcinoma espinocelular (CEC)', 'Características das diretrizes escocesas de encaminhamento (SRG). Maior risco em imunossuprimidos (transplantados) e em lábio e orelha.'),
+    check('cec1', 'Nódulo hiperceratósico (descamativo) ou lesão endurecida'),
+    check('cec2', 'Nódulo ulcerado que sangra com facilidade'),
+    check('cec3', 'Lesão dolorosa ou sensível à palpação'),
+    check('cec4', 'Crescimento ao longo de semanas a poucos meses'),
+    check('cec5', 'Surge sobre área com ceratoses actínicas'),
+    '        <details class="p-3 rounded-xl border border-gray-200"><summary class="cursor-pointer font-semibold text-gray-800">Ceratose actínica: sinais de possível transformação em CEC (IDRBEU)</summary>',
+    '        <p class="text-sm text-gray-600 my-2">Critérios propostos por especialistas (Quaedvlieg 2006), <strong>sem sensibilidade e especificidade validadas</strong>. Servem como alerta para biopsiar a ceratose.</p>',
+    check('ak1', 'Inflamação ou endurecimento (Induration)'),
+    check('ak2', 'Diâmetro maior que 1 cm'),
+    check('ak3', 'Crescimento rápido (Rapid enlargement)'),
+    check('ak4', 'Sangramento (Bleeding)'),
+    check('ak5', 'Eritema'),
+    check('ak6', 'Ulceração'),
+    '        </details>',
+    subres('res-cec'),
+
+    secao('5. Dermatoscopia (opcional)', 'Só se você usa dermatoscópio e tem treinamento. Deixe em branco se não fez dermatoscopia.'),
+    '        <details class="p-3 rounded-xl border border-gray-200"><summary class="cursor-pointer font-semibold text-gray-800">TADA: lesão benigna ou maligna (melanoma, CBC e CEC)</summary>',
+    '        <p class="text-sm text-gray-600 my-2">Algoritmo em 3 etapas pensado para não especialistas. Sensibilidade de 94,8% e especificidade de 72,3% (Rogers 2016, com 41% de médicos de atenção primária entre os avaliadores, após 1 dia de treinamento).</p>',
+    check('t1', 'Etapa 1: é inequivocamente angioma, dermatofibroma ou ceratose seborreica', 'Se sim, o TADA para aqui e considera a lesão benigna.'),
+    check('t2', 'Etapa 2: desordem arquitetural', 'Distribuição desorganizada ou assimétrica de cores e/ou estruturas.'),
+    '        <p class="text-sm font-semibold text-gray-700">Etapa 3, se a lesão é organizada e simétrica:</p>',
+    check('t3', 'Padrão em explosão estelar (starburst)'),
+    check('t4', 'Cor azul-negra ou cinza'),
+    check('t5', 'Estruturas brancas brilhantes (luz polarizada)'),
+    check('t6', 'Rede negativa (pigmentar invertida)'),
+    check('t7', 'Úlcera'),
+    check('t8', 'Vasos (qualquer padrão vascular evidente)'),
+    '        </details>',
+    '        <details class="p-3 rounded-xl border border-gray-200"><summary class="cursor-pointer font-semibold text-gray-800">Método de Menzies para CBC pigmentado</summary>',
+    '        <p class="text-sm text-gray-600 my-2">Exige a ausência de rede pigmentar e ao menos 1 dos 6 achados positivos. Sensibilidade de 97% e especificidade de 93% contra melanoma e 92% contra lesões pigmentadas benignas (Menzies 2000). Validado para CBC <strong>pigmentado</strong>; não avalia CBC sem pigmento.</p>',
+    check('m0', 'Ausência de rede pigmentar (critério obrigatório)'),
+    check('m1', 'Ninhos ovoides grandes azul-acinzentados'),
+    check('m2', 'Múltiplos glóbulos azul-acinzentados'),
+    check('m3', 'Áreas em folha de bordo (maple leaf)'),
+    check('m4', 'Áreas em roda de carroça (spoke wheel)'),
+    check('m5', 'Ulceração (sem trauma recente)'),
+    check('m6', 'Telangiectasias arboriformes (vasos em galho de árvore, nítidos)'),
+    '        </details>',
+    subres('res-derm'),
+    '        <h2 class="text-xl font-bold text-gray-800 border-l-4 border-gray-400 pl-3 pt-2">Conduta sugerida</h2>'
+  ].join('\n'),
+  script: `
+const TONS = {
+    verde: 'bg-green-50 border-green-500 text-green-800',
+    amarelo: 'bg-yellow-50 border-yellow-400 text-yellow-800',
+    laranja: 'bg-orange-50 border-orange-500 text-orange-800',
+    vermelho: 'bg-red-50 border-red-500 text-red-800',
+    cinza: 'bg-gray-50 border-gray-300 text-gray-800'
+};
+function caixa(id, cor, titulo, linhas) {
+    const r = $(id);
+    if (!titulo) { r.className = 'hidden'; r.textContent = ''; return; }
+    r.className = 'p-4 rounded-2xl border-2 space-y-1 ' + TONS[cor];
+    r.textContent = '';
+    const h = document.createElement('p');
+    h.className = 'text-lg font-black';
+    h.textContent = titulo;
+    r.appendChild(h);
+    linhas.forEach(t => { const p = document.createElement('p'); p.className = 'text-sm font-medium'; p.textContent = t; r.appendChild(p); });
+}
+const marcados = ids => ids.filter(id => $(id).checked);
+const algum = ids => ids.some(id => $(id).checked);
+// Razões de verossimilhança por número de critérios ABCD(E) (Thomas 1998, via Ebell, AAFP 2008)
+const RV_ABCDE = { 1: '1,5', 2: '2,6', 3: '3,3', 4: '8,3', 5: '107' };
+const BIOPSIA_MEL = 'Biópsia de lesão suspeita de melanoma (SIGN 146): excisional, com margem de 2 mm e tecido subcutâneo. Não fazer shaving superficial. Se a excisão completa não for possível, biópsia incisional ou punch da área mais suspeita. Se a equipe não tem experiência, encaminhar sem biopsiar.';
+
+function atualizar() {
+    const abcde = marcados(['a', 'b', 'c', 'd', 'e']);
+    const patinho = $('patinho').checked, nova40 = $('nova40').checked, efg = $('efg').checked;
+    const alerta = patinho || nova40 || efg;
+
+    // ---- ABCDE ----
+    if (!abcde.length && !alerta) caixa('res-abcde');
+    else {
+        const n = abcde.length, linhas = [];
+        if (n) linhas.push('Com ' + (n === 5 ? 'os 5' : n + ' ou mais') + ' critérios, a razão de verossimilhança positiva para melanoma é de cerca de ' + RV_ABCDE[n] + ' (Thomas 1998). Quanto mais critérios, mais provável o melanoma; não há número mínimo validado para encaminhar.');
+        if ($('e').checked) linhas.push('Evolução é o critério isolado mais forte (razão de verossimilhança positiva de cerca de 8,4).');
+        if (patinho) linhas.push('Patinho feio: sensibilidade de 85% a 100% para melanoma entre avaliadores (Scope 2008). Suspeitar de melanoma.');
+        if (nova40) linhas.push('Pinta nova a partir dos 40 anos: suspeitar de melanoma (SRG Escócia).');
+        if (efg) linhas.push('EFG positivo: suspeitar de melanoma nodular. Lesão elevada suspeita deve ser retirada, não acompanhada.');
+        if (n && !alerta) linhas.push('Complete a lista de 7 pontos (seção 2) para decidir o encaminhamento.');
+        caixa('res-abcde', alerta || n >= 4 ? 'vermelho' : n >= 2 ? 'laranja' : 'amarelo', 'ABCDE: ' + n + ' de 5 critérios' + (alerta ? ' e sinal de alerta' : ''), linhas);
+    }
+
+    // ---- 7 pontos ponderada ----
+    const g = ['g1', 'g2', 'g3'].filter(id => $(id).checked).length * 2 + ['g4', 'g5', 'g6', 'g7'].filter(id => $(id).checked).length;
+    const g7mexido = algum(['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7']);
+    if (!g7mexido) caixa('res-7p');
+    else if (g >= 3) caixa('res-7p', 'vermelho', '7 pontos: ' + g + ' (3 ou mais)', ['Encaminhar por suspeita de câncer (NICE NG12).',
+        'Com 3 ou mais pontos, sensibilidade de 91,7% e especificidade de 33,1% para melanoma em atenção primária (Walter 2013). A especificidade baixa é intencional: a regra é feita para não deixar passar melanoma.']);
+    else caixa('res-7p', 'amarelo', '7 pontos: ' + g + ' (abaixo de 3)', ['Abaixo do ponto de corte do NICE. Isso não exclui melanoma: considere os sinais de alerta da seção 1, a dermatoscopia e uma reavaliação programada com foto (com régua) para documentar mudança.']);
+
+    // ---- CBC ----
+    const cbc = algum(['cbc1', 'cbc2', 'cbc3', 'cbc4', 'cbc5']);
+    const cbcRisco = $('cbcrisco').checked;
+    if (!cbc) caixa('res-cbc', 'cinza', cbcRisco ? 'Marque ao menos uma característica de CBC' : '', []);
+    else caixa('res-cbc', cbcRisco ? 'laranja' : 'amarelo', cbcRisco ? 'Suspeita de CBC em localização ou tamanho de risco' : 'Suspeita de CBC', [
+        cbcRisco ? 'Considerar encaminhamento com prioridade (via de suspeita de câncer), porque a demora pode aumentar a cirurgia necessária (NICE NG12, SRG).' : 'Encaminhamento eletivo (rotina) à dermatologia ou cirurgia; o CBC cresce devagar e raramente dá metástase (NICE NG12).',
+        'Características clínicas não têm acurácia validada como escore: sem dermatoscopia, a sensibilidade da inspeção visual para CBC é estimada em cerca de 79% quando a especificidade é de 80% (Cochrane 2018).']);
+
+    // ---- CEC ----
+    const cec = algum(['cec1', 'cec2', 'cec3', 'cec4', 'cec5']);
+    const ak = marcados(['ak1', 'ak2', 'ak3', 'ak4', 'ak5', 'ak6']).length;
+    if (!cec && !ak) caixa('res-cec');
+    else if (cec) caixa('res-cec', 'vermelho', 'Suspeita de CEC', ['Encaminhar por suspeita de câncer (NICE NG12 e SRG): o CEC pode dar metástase, sobretudo em lábio, orelha, lesões acima de 2 cm e imunossuprimidos.',
+        'Não há escore clínico validado para CEC; a Cochrane 2018 não encontrou dados suficientes sobre a acurácia da inspeção visual ou da dermatoscopia para CEC.']);
+    else caixa('res-cec', 'laranja', 'Ceratose actínica com ' + ak + ' sinal(is) IDRBEU', ['Considere biópsia para excluir CEC invasivo. São critérios de especialistas, sem acurácia validada.']);
+
+    // ---- Dermatoscopia ----
+    const tBenigno = $('t1').checked, tArq = $('t2').checked, t3 = algum(['t3', 't4', 't5', 't6', 't7', 't8']);
+    const mPos = marcados(['m1', 'm2', 'm3', 'm4', 'm5', 'm6']).length, mNeg = $('m0').checked;
+    const linhasD = [];
+    let corD = 'cinza', titD = '';
+    const tMexido = tBenigno || tArq || t3;
+    if (tMexido) {
+        if (tBenigno && !tArq && !t3) { titD = 'TADA: lesão benigna'; corD = 'verde'; linhasD.push('Angioma, dermatofibroma ou ceratose seborreica inequívocos: sem biópsia, salvo mudança.'); }
+        else if (tBenigno) { titD = 'Revise o TADA'; linhasD.push('Se a lesão é inequivocamente benigna (etapa 1), as etapas 2 e 3 não se aplicam. Se há dúvida, desmarque a etapa 1.'); }
+        else if (tArq || t3) { titD = 'TADA positivo'; corD = 'vermelho'; linhasD.push('Lesão suspeita de malignidade: biópsia ou encaminhamento. O TADA não diz qual câncer; a urgência segue a suspeita clínica (melanoma ou CEC: suspeita de câncer; CBC: rotina).'); }
+    }
+    if (mNeg || mPos) {
+        if (mNeg && mPos) { linhasD.push('Menzies positivo para CBC pigmentado (sem rede pigmentar e ' + mPos + ' achado(s) positivo(s)).'); if (corD !== 'vermelho') corD = 'laranja'; titD = titD || 'Dermatoscopia sugere CBC'; }
+        else if (!mNeg) { linhasD.push('Menzies: com rede pigmentar presente, o método não classifica a lesão como CBC (pensar em lesão melanocítica).'); titD = titD || 'Menzies negativo para CBC'; }
+        else { linhasD.push('Menzies: sem nenhum dos 6 achados positivos, o método não classifica como CBC.'); titD = titD || 'Menzies negativo para CBC'; }
+    }
+    if (titD && !tMexido && corD === 'cinza') corD = 'amarelo';
+    caixa('res-derm', corD, titD, linhasD);
+
+    // ---- Conduta geral ----
+    const melanoma = g >= 3 || alerta;
+    const tadaPos = (tArq || t3) && !tBenigno;
+    if (!abcde.length && !alerta && !g7mexido && !cbc && !cbcRisco && !cec && !ak && !tMexido && !mNeg && !mPos) { ocultar(); return; }
+    const linhas = [], extras = [];
+    let cor = 'verde', titulo = 'Sem critério de encaminhamento urgente marcado';
+    if (melanoma || cec) {
+        cor = 'vermelho';
+        titulo = 'Encaminhar com urgência por suspeita de ' + [melanoma ? 'melanoma' : '', cec ? 'CEC' : ''].filter(Boolean).join(' e ');
+        linhas.push('Prazo de referência: consulta especializada em até 2 semanas (via de suspeita de câncer do NICE NG12). No SUS, peça prioridade alta na regulação e descreva os critérios positivos no encaminhamento; a Lei 13.896/2019 garante os exames de confirmação em até 30 dias quando há suspeita de câncer.');
+        if (melanoma) extras.push(BIOPSIA_MEL);
+        if (cec) linhas.push('CEC: biópsia (punch, incisional ou excisional) confirma o diagnóstico, mas não deve atrasar o encaminhamento.');
+    } else if (tadaPos) {
+        cor = 'laranja';
+        titulo = 'Biopsiar ou encaminhar (dermatoscopia suspeita)';
+        linhas.push('O TADA positivo indica que a lesão não pode ser considerada benigna, mas não diz qual câncer. Se a dermatoscopia sugerir melanoma, encaminhe com urgência (NICE NG12); se sugerir CBC, encaminhamento de rotina ou biópsia na unidade.');
+    } else if (cbc || ak || mNeg && mPos) {
+        cor = cbcRisco ? 'laranja' : 'amarelo';
+        titulo = cbcRisco ? 'Encaminhar com prioridade (CBC em local ou tamanho de risco)' : 'Encaminhar ou biopsiar de forma eletiva';
+        linhas.push(cbcRisco ? 'Pedir prioridade na regulação; a lesão perto de olho, nariz, lábio ou orelha precisa de cirurgia mais complexa se crescer.' : 'Suspeita de CBC ou ceratose com sinais de alerta: encaminhamento de rotina à dermatologia ou biópsia na unidade, se houver experiência.');
+    } else {
+        linhas.push('Nenhum critério marcado indica encaminhamento urgente. Se a lesão ainda preocupa você ou o paciente, documente com foto (com régua) e programe reavaliação, ou discuta por teledermatologia.');
+    }
+    linhas.push('Oriente proteção solar, autoexame da pele e retorno imediato se a lesão mudar, sangrar ou ulcerar.');
+    mostrar(cor, titulo, linhas, extras);
+}
+$('btn-limpar').addEventListener('click', () => setTimeout(atualizar, 0));`,
+  refs: [
+    'Abbasi NR et al. Early diagnosis of cutaneous melanoma: revisiting the ABCD criteria. JAMA 2004;292:2771-6 (inclusão do E, evolução).',
+    'Thomas L et al. Semiological value of ABCDE criteria in the diagnosis of cutaneous pigmented tumors. Dermatology 1998;197:11-7. Razões de verossimilhança resumidas em Ebell M. Clinical diagnosis of melanoma. Am Fam Physician 2008;78:1205-8 (ABCDE sem nenhum critério: razão de verossimilhança negativa de 0,08).',
+    'Grob JJ, Bonerandi JJ. The "ugly duckling" sign. Arch Dermatol 1998;134:103-4. Scope A et al. Arch Dermatol 2008;144:58-64 (sensibilidade de 0,85 a 1,0 conforme o avaliador).',
+    'Walter FM et al. Using the 7-point checklist as a diagnostic aid for pigmented skin lesions in general practice: a diagnostic validation study. Br J Gen Pract 2013;63:e345-53 (1.436 lesões em 15 unidades de atenção primária; com 3 pontos ou mais, sensibilidade de 91,7% e especificidade de 33,1% para melanoma; com 4 ou mais, 91,7% e 53,4%).',
+    'NICE NG12. Suspected cancer: recognition and referral. Melanoma: 7 pontos com 3 ou mais, dermatoscopia sugestiva ou suspeita de melanoma nodular, via de suspeita de câncer (2 semanas). CEC: considerar a mesma via. CBC: encaminhamento de rotina; via de suspeita de câncer só se a demora tiver impacto importante (local ou tamanho).',
+    'Scottish Referral Guidelines for Suspected Cancer (SRG): características clínicas de CBC e CEC, pinta nova a partir dos 40 anos e sinal do patinho feio.',
+    'SIGN 146. Cutaneous melanoma (2017): excisão com margem de 2 mm e tecido subcutâneo; shaving superficial é inadequado para lesão pigmentada suspeita.',
+    'Mar VJ et al. Clinical practice guidelines for the diagnosis and management of melanoma: melanomas that lack classical clinical features. Med J Aust 2017;207:348-50 (critérios EFG).',
+    'Rogers T et al. A clinical aid for detecting skin cancer: the Triage Amalgamated Dermoscopic Algorithm (TADA). J Am Board Fam Med 2016;29:694-701 (sensibilidade de 94,8% e especificidade de 72,3%; 95% para CBC e 96% para CEC; estudo com imagens selecionadas, não em consultório).',
+    'Menzies SW et al. Surface microscopy of pigmented basal cell carcinoma. Arch Dermatol 2000;136:1012-6.',
+    'Dinnes J et al. Visual inspection and dermoscopy, alone or in combination, for diagnosing keratinocyte skin cancers in adults. Cochrane Database Syst Rev 2018;12:CD011901 (dermatoscopia melhora o diagnóstico de CBC; dados insuficientes para CEC; sem evidência clara a favor de algoritmos formais).',
+    'Quaedvlieg PJF et al. Actinic keratosis: how to differentiate the good from the bad ones? Eur J Dermatol 2006;16:335-9 (IDRBEU, critérios de especialistas).',
+    'Lei nº 13.896/2019 (exames para confirmação de câncer em até 30 dias no SUS). Prazos de encaminhamento seguem o protocolo de regulação do seu município.',
+    'Limitações: os estudos de acurácia vêm do Reino Unido, da Europa e dos EUA, com populações majoritariamente de pele clara. Em pele negra, o melanoma acral (palma, planta e unha) é proporcionalmente mais comum: examine essas áreas e considere estria longitudinal na unha que alarga ou atinge a pele periungueal (sinal de Hutchinson).'
+  ]
+});
