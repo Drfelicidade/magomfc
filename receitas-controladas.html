@@ -442,6 +442,7 @@
     // meio = texto centralizado na altura do quadro;
     // unica = uma linha só (a fonte diminui sozinha se não couber); base = texto alinhado por baixo, sobre a linha do papel.
     // tipo = A ou B (define a lista de medicamentos e onde o histórico fica guardada); dados = campos guardados no histórico.
+    // desloc = correção fixa só na impressão (mm), somada ao ajuste X/Y de cada usuário.
     // As chaves de ajuste (chaveAjustes) são as mesmas das páginas antigas, para não perder a calibração já feita.
     var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
     function parteData(i) {
@@ -506,6 +507,7 @@
             titulo: 'Receita B (152 x 100 mm)', tipo: 'B', lista: 'B', larg: 152, alt: 100,
             imagem: 'assets/receita-tipo-b-modelo.jpg',
             chaveAjustes: 'mago-receita-b-ajustes',
+            desloc: { x: 5, y: 0 }, // no papel real o texto saía ~5 mm à esquerda: a impressão já sai 5 mm para a direita
             dados: ['data', 'paciente', 'endereco', 'medicamento', 'qtd-forma', 'dose', 'posologia'],
             campos: [
                 { id: 'dia',         de: parteData(0), esq: 5.7,   topo: 36,   larg: 6.2,  alt: 5, unica: true, centro: true },
@@ -532,6 +534,7 @@
             titulo: 'Receita B2 (155 x 100 mm)', tipo: 'B', lista: 'B2', larg: 155, alt: 100,
             imagem: 'assets/receita-tipo-b2-modelo.jpg',
             chaveAjustes: 'mago-receita-b2-ajustes',
+            desloc: { x: 5, y: 0 }, // no papel real o texto saía ~5 mm à esquerda: a impressão já sai 5 mm para a direita
             dados: ['data', 'paciente', 'endereco', 'medicamento', 'qtd-forma', 'dose', 'posologia'],
             campos: [
                 { id: 'dia',         de: parteData(0), esq: 1.4,   topo: 36.1, larg: 8.1,  alt: 5, unica: true, centro: true },
@@ -753,8 +756,11 @@
         configurarPagina(a);
         var estourou = false;
         var camP = previa.querySelector('.camada'), camI = impressa.querySelector('.camada');
+        // Na impressão entra também a correção fixa do modelo (desloc), medida no papel real; a prévia fica sobre a imagem do modelo.
+        var dx = (M().desloc && M().desloc.x) || 0, dy = (M().desloc && M().desloc.y) || 0;
         [camP, camI].forEach(function (camada) {
-            camada.style.transform = 'translate(' + a.x + 'mm,' + a.y + 'mm)';
+            var x = a.x + (camada === camI ? dx : 0), y = a.y + (camada === camI ? dy : 0);
+            camada.style.transform = 'translate(' + x + 'mm,' + y + 'mm)';
             camada.style.fontSize = a.fonte + 'pt';
         });
         M().campos.forEach(function (c) {
