@@ -81,16 +81,14 @@
         }
 
         #impressao { display: none; }
+        .folha .calibracao { display: none; }
+        .folha .calibracao .ln { position: absolute; border: 0 solid #000; }
+        .folha .calibracao .rotulo { position: absolute; font-size: 6pt; line-height: 1; white-space: nowrap; }
 
-        /* ---------- Impressão: só o texto, sem o fundo, página 225 x 102 mm ---------- */
-        @page {
-            size: 225mm 102mm;
-            margin: 0;
-        }
+        /* ---------- Impressão: só o texto, sem o fundo ----------
+           O tamanho da página (@page) é definido pelo script conforme o papel escolhido. */
         @media print {
             html, body {
-                width: 225mm;
-                height: 102mm;
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #fff !important;
@@ -100,15 +98,18 @@
             body > *:not(#impressao) { display: none !important; }
             #impressao {
                 display: block !important;
-                position: absolute;
-                top: 0;
-                left: 0;
+                position: relative;
+                overflow: hidden;
             }
             #impressao .folha {
+                position: absolute;
+                left: 0;
+                top: 0;
+                transform-origin: 0 0;
                 background: none !important;
-                page-break-after: avoid;
-                break-after: avoid;
+                overflow: visible;
             }
+            body.calibrando #impressao .calibracao { display: block; }
             * {
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
@@ -203,40 +204,76 @@
             </div>
         </section>
 
-        <!-- Ajuste fino -->
+        <!-- Papel e ajuste fino -->
         <section class="bg-gray-50 p-5 sm:p-6 rounded-2xl border border-gray-200">
-            <h2 class="section-title text-xl font-bold text-gray-800 mb-4">Ajuste fino da impressora</h2>
+            <h2 class="section-title text-xl font-bold text-gray-800 mb-4">Papel e ajuste da impressora</h2>
             <p class="text-sm text-gray-600 mb-4">
-                Se o texto sair deslocado no papel, ajuste aqui. Valores positivos movem o texto para a direita (X) e para baixo (Y). Os ajustes ficam salvos neste navegador.
+                Cada impressora puxa o papel pequeno de um jeito. Escolha aqui o mesmo tamanho de papel que estiver selecionado na janela de impressão e, se preciso, gire e posicione o texto. Tudo fica salvo neste navegador.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <label class="block sm:col-span-1">
+                    <span class="text-sm font-semibold text-gray-700">Tamanho do papel na impressão</span>
+                    <select id="papel" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
+                        <option value="receita">Receita: 225 x 102 mm</option>
+                        <option value="word">220 x 100 mm (o mesmo do arquivo Word antigo)</option>
+                        <option value="a4">A4 (210 x 297 mm)</option>
+                        <option value="carta">Carta (216 x 279 mm)</option>
+                        <option value="pers">Personalizado</option>
+                    </select>
+                </label>
+                <label class="block">
+                    <span class="text-sm font-semibold text-gray-700">Largura do papel (mm)</span>
+                    <input type="number" id="papel-larg" step="1" min="50" max="400" value="225" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
+                </label>
+                <label class="block">
+                    <span class="text-sm font-semibold text-gray-700">Altura do papel (mm)</span>
+                    <input type="number" id="papel-alt" step="1" min="50" max="400" value="102" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
+                </label>
+                <label class="block">
+                    <span class="text-sm font-semibold text-gray-700">Direção do texto</span>
+                    <select id="giro" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
+                        <option value="0">Normal (receita deitada)</option>
+                        <option value="90">Girar 90° no sentido horário</option>
+                        <option value="-90">Girar 90° no sentido anti-horário</option>
+                    </select>
+                </label>
+                <label class="block">
+                    <span class="text-sm font-semibold text-gray-700">Posição da receita na folha</span>
+                    <select id="posicao" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
+                        <option value="esq">Encostada à esquerda</option>
+                        <option value="centro">Centralizada na largura</option>
+                    </select>
+                </label>
+                <div></div>
                 <label class="block">
                     <span class="text-sm font-semibold text-gray-700">Deslocamento X (mm)</span>
-                    <input type="number" id="ajuste-x" step="0.5" min="-30" max="30" value="0" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
+                    <input type="number" id="ajuste-x" step="0.5" min="-150" max="150" value="0" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
                 </label>
                 <label class="block">
                     <span class="text-sm font-semibold text-gray-700">Deslocamento Y (mm)</span>
-                    <input type="number" id="ajuste-y" step="0.5" min="-30" max="30" value="0" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
+                    <input type="number" id="ajuste-y" step="0.5" min="-150" max="150" value="0" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
                 </label>
                 <label class="block">
                     <span class="text-sm font-semibold text-gray-700">Tamanho da fonte (pt)</span>
                     <input type="number" id="ajuste-fonte" step="0.5" min="7" max="16" value="10" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
                 </label>
             </div>
-            <div class="mt-4">
+            <p class="text-xs text-gray-500 mt-2">X positivo move o texto para a direita da receita e Y positivo para baixo, sempre olhando a receita na posição de leitura.</p>
+            <div class="mt-4 flex flex-wrap gap-3">
+                <button type="button" id="btn-calibrar" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 transition">Imprimir folha de calibração</button>
                 <button type="button" id="btn-restaurar" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 bg-gray-200 hover:bg-gray-300 transition">Restaurar padrão</button>
             </div>
         </section>
 
         <section class="bg-amber-50 p-5 sm:p-6 rounded-2xl border border-amber-200 text-gray-700">
-            <h2 class="text-lg font-bold text-amber-900 mb-2">Como imprimir</h2>
-            <ol class="list-decimal pl-5 space-y-1 text-sm">
-                <li>Coloque a receita na bandeja de alimentação manual (frontal) da impressora, com o lado impresso voltado para cima ou para baixo, conforme o modelo da impressora.</li>
-                <li>Na janela de impressão, deixe a <strong>escala em 100%</strong> (ou “Tamanho real”) e as <strong>margens em “Nenhuma”</strong>. Desmarque “Cabeçalhos e rodapés”.</li>
-                <li>Se a impressora pedir o tamanho do papel, use o tamanho personalizado de <strong>225 x 102 mm</strong> e a bandeja manual.</li>
-                <li>Faça um teste em papel comum, sobreponha à receita contra a luz e, se precisar, corrija com o ajuste fino.</li>
+            <h2 class="text-lg font-bold text-amber-900 mb-2">Como acertar a impressão</h2>
+            <ol class="list-decimal pl-5 space-y-2 text-sm">
+                <li>Na janela de impressão do Chrome ou Edge, abra <strong>Mais configurações</strong> e confira: <strong>Tamanho do papel</strong> igual ao escolhido acima, <strong>Margens: Nenhuma</strong>, <strong>Escala: Personalizado 100</strong> (não use “Ajustar à área de impressão”) e “Cabeçalhos e rodapés” desmarcado. Se o tamanho do papel da janela for diferente do desta página, o navegador reduz e reposiciona o texto, e ele sai no lugar errado.</li>
+                <li>Se a impressora não oferece 225 x 102 mm, crie esse tamanho no Windows (Painel de Controle &gt; Dispositivos e Impressoras &gt; selecione a impressora &gt; <strong>Propriedades do servidor de impressão</strong> &gt; Formulários &gt; “Criar novo formulário”) ou escolha aqui <strong>A4</strong> e use o mesmo A4 na janela de impressão.</li>
+                <li>Clique em <strong>Imprimir folha de calibração</strong> e imprima em papel comum cortado do tamanho da receita (ou em A4, se escolheu A4), colocado na bandeja manual do mesmo jeito que você coloca a receita. A folha traz as linhas e caixas do modelo e uma régua em mm.</li>
+                <li>Coloque a folha impressa sobre a receita contra a luz. Se as linhas saírem giradas, troque a <strong>Direção do texto</strong>. Se saírem no meio da folha, troque a <strong>Posição</strong>. Depois meça a diferença em mm e corrija com o <strong>Deslocamento X/Y</strong>. Repita até as linhas coincidirem.</li>
             </ol>
-            <p class="text-xs text-gray-500 mt-3">Funciona melhor no Google Chrome ou no Microsoft Edge, que respeitam o tamanho de página definido.</p>
+            <p class="text-xs text-gray-500 mt-3">Use o Google Chrome ou o Microsoft Edge. O Firefox e o Safari nem sempre respeitam o tamanho de página definido.</p>
         </section>
 
         <footer class="text-center text-gray-500 text-sm">
@@ -264,28 +301,58 @@
         { id: 'quantidade',   esq: 147.5, topo: 56.2, larg: 71.5, alt: 12, recuo: 11.2 },
         { id: 'posologia',    esq: 147.5, topo: 69.5, larg: 71.5, alt: 14, recuo: 10.3 }
     ];
+    // Linhas e caixas do modelo (mm), impressas só na folha de calibração para conferir contra a luz.
+    // h = linha horizontal [x1, x2, y]; v = linha vertical [x, y1, y2]
+    var LINHAS = {
+        h: [[54.2, 142.3, 9.1], [54.2, 142.3, 41.5], [54.2, 142.3, 44.1], [54.2, 142.3, 84.8],
+            [143.3, 219.7, 8.3], [143.3, 219.7, 83.8], [5.1, 45.5, 17], [5.1, 45.5, 24.8],
+            [2.5, 50, 47.8], [6.6, 54, 60.5], [2.5, 53.6, 65.5], [2.5, 54, 73.8], [2.5, 54, 80.4], [2.5, 53, 85.5]],
+        v: [[54.2, 9.1, 41.5], [142.3, 9.1, 41.5], [54.2, 44.1, 84.8], [142.3, 44.1, 84.8],
+            [143.3, 8.3, 83.8], [219.7, 8.3, 83.8], [5.1, 17, 24.8], [45.5, 17, 24.8]]
+    };
+    var PAPEIS = { receita: [225, 102], word: [220, 100], a4: [210, 297], carta: [216, 279] };
     var CHAVE = 'mago-receita-a-ajustes';
-    var PADRAO = { x: 0, y: 0, fonte: 10 };
+    var PADRAO = { x: 0, y: 0, fonte: 10, papel: 'receita', larg: 225, alt: 102, giro: 0, posicao: 'esq' };
     var $ = function (id) { return document.getElementById(id); };
     var previa = $('previa');
     var impressa = document.querySelector('#impressao .folha');
+    var estiloPagina = document.createElement('style');
+    document.head.appendChild(estiloPagina);
 
     function lerAjustes() {
+        var r = Object.assign({}, PADRAO);
         try {
             var v = JSON.parse(localStorage.getItem(CHAVE) || '{}');
-            return {
-                x: isFinite(v.x) ? +v.x : PADRAO.x,
-                y: isFinite(v.y) ? +v.y : PADRAO.y,
-                fonte: isFinite(v.fonte) && v.fonte > 0 ? +v.fonte : PADRAO.fonte
-            };
-        } catch (e) { return Object.assign({}, PADRAO); }
+            ['x', 'y', 'fonte', 'larg', 'alt', 'giro'].forEach(function (k) { if (isFinite(v[k]) && v[k] !== null && v[k] !== '') r[k] = +v[k]; });
+            if (PAPEIS[v.papel] || v.papel === 'pers') r.papel = v.papel;
+            if (v.posicao === 'centro') r.posicao = 'centro';
+        } catch (e) { /* usa o padrão */ }
+        return r;
     }
     function gravarAjustes(a) {
         try { localStorage.setItem(CHAVE, JSON.stringify(a)); } catch (e) { /* sem armazenamento */ }
     }
+    function num(id, p, min, max) {
+        var v = parseFloat(String($(id).value).replace(',', '.'));
+        if (!isFinite(v)) v = p;
+        return Math.min(max, Math.max(min, v));
+    }
     function ajustesDaTela() {
-        var n = function (id, p) { var v = parseFloat(String($(id).value).replace(',', '.')); return isFinite(v) ? v : p; };
-        return { x: n('ajuste-x', 0), y: n('ajuste-y', 0), fonte: Math.min(16, Math.max(7, n('ajuste-fonte', PADRAO.fonte))) };
+        return {
+            x: num('ajuste-x', 0, -150, 150), y: num('ajuste-y', 0, -150, 150),
+            fonte: num('ajuste-fonte', PADRAO.fonte, 7, 16),
+            papel: $('papel').value,
+            larg: num('papel-larg', 225, 50, 400), alt: num('papel-alt', 102, 50, 400),
+            giro: +$('giro').value || 0,
+            posicao: $('posicao').value
+        };
+    }
+    function mostrarAjustes(a) {
+        $('ajuste-x').value = a.x; $('ajuste-y').value = a.y; $('ajuste-fonte').value = a.fonte;
+        $('papel').value = a.papel; $('giro').value = String(a.giro); $('posicao').value = a.posicao;
+        var tam = PAPEIS[a.papel] || [a.larg, a.alt];
+        $('papel-larg').value = tam[0]; $('papel-alt').value = tam[1];
+        $('papel-larg').disabled = $('papel-alt').disabled = a.papel !== 'pers';
     }
 
     function dataBR(iso) {
@@ -302,7 +369,7 @@
         return id === 'data' ? dataBR(v) : v.replace(/\s+$/, '');
     }
 
-    function montar(folha) {
+    function montar(folha, comCalibracao) {
         var camada = document.createElement('div');
         camada.className = 'camada';
         CAMPOS.forEach(function (c) {
@@ -316,14 +383,61 @@
             if (c.recuo) el.style.textIndent = c.recuo + 'mm';
             camada.appendChild(el);
         });
+        if (comCalibracao) camada.appendChild(montarCalibracao());
         folha.appendChild(camada);
     }
-    montar(previa);
-    montar(impressa);
+    function montarCalibracao() {
+        var cal = document.createElement('div');
+        cal.className = 'calibracao';
+        var add = function (css, cls, txt) {
+            var d = document.createElement('div');
+            d.className = cls;
+            Object.keys(css).forEach(function (k) { d.style[k] = css[k]; });
+            if (txt) d.textContent = txt;
+            cal.appendChild(d);
+        };
+        LINHAS.h.forEach(function (l) { add({ left: l[0] + 'mm', top: l[2] + 'mm', width: (l[1] - l[0]) + 'mm', borderTopWidth: '0.25mm' }, 'ln'); });
+        LINHAS.v.forEach(function (l) { add({ left: l[0] + 'mm', top: l[1] + 'mm', height: (l[2] - l[1]) + 'mm', borderLeftWidth: '0.25mm' }, 'ln'); });
+        // contorno da receita (225 x 102) e régua em mm
+        add({ left: '0', top: '0', width: '225mm', height: '102mm', borderWidth: '0.15mm', borderStyle: 'dashed', boxSizing: 'border-box' }, 'ln');
+        for (var x = 10; x < 225; x += 5) {
+            add({ left: x + 'mm', top: '0', height: (x % 10 ? 1.5 : 3) + 'mm', borderLeftWidth: '0.15mm' }, 'ln');
+            if (x % 20 === 0) add({ left: (x - 1.5) + 'mm', top: '3.5mm' }, 'rotulo', String(x));
+        }
+        for (var y = 10; y < 102; y += 5) {
+            add({ left: '0', top: y + 'mm', width: (y % 10 ? 1.5 : 3) + 'mm', borderTopWidth: '0.15mm' }, 'ln');
+            if (y % 20 === 0) add({ left: '3.5mm', top: (y - 1) + 'mm' }, 'rotulo', String(y));
+        }
+        add({ left: '60mm', top: '97mm', fontSize: '7pt' }, 'rotulo', 'FOLHA DE CALIBRAÇÃO: as linhas devem coincidir com as do modelo');
+        return cal;
+    }
+    montar(previa, false);
+    montar(impressa, true);
+
+    // Página de impressão: tamanho do papel escolhido; a receita é posicionada (e girada, se preciso) dentro dela.
+    function configurarPagina(a) {
+        var tam = PAPEIS[a.papel] || [a.larg, a.alt];
+        var W = tam[0], H = tam[1];
+        var girado = a.giro !== 0;
+        var ocupaL = girado ? 102 : 225;
+        var esq = a.posicao === 'centro' ? Math.max(0, (W - ocupaL) / 2) : 0;
+        var t;
+        if (a.giro === 90) t = 'translate(' + (esq + 102) + 'mm,0) rotate(90deg)';
+        else if (a.giro === -90) t = 'translate(' + esq + 'mm,225mm) rotate(-90deg)';
+        else t = 'translate(' + esq + 'mm,0)';
+        impressa.style.transform = t;
+        var cont = $('impressao');
+        cont.style.width = W + 'mm';
+        cont.style.height = H + 'mm';
+        estiloPagina.textContent = '@page{size:' + W + 'mm ' + H + 'mm;margin:0}' +
+            '@media print{html,body{width:' + W + 'mm;height:' + H + 'mm;overflow:hidden}}';
+    }
 
     function atualizar() {
         var a = ajustesDaTela();
+        if (PAPEIS[a.papel]) { a.larg = PAPEIS[a.papel][0]; a.alt = PAPEIS[a.papel][1]; }
         gravarAjustes(a);
+        configurarPagina(a);
         var estourou = false;
         [previa, impressa].forEach(function (folha) {
             var camada = folha.querySelector('.camada');
@@ -354,21 +468,23 @@
         $('moldura').style.margin = '0 auto';
     }
 
-    var aj = lerAjustes();
-    $('ajuste-x').value = aj.x;
-    $('ajuste-y').value = aj.y;
-    $('ajuste-fonte').value = aj.fonte;
+    mostrarAjustes(lerAjustes());
     $('data').value = hojeISO();
 
-    document.querySelectorAll('#form-receita input, #form-receita textarea, #ajuste-x, #ajuste-y, #ajuste-fonte')
+    document.querySelectorAll('#form-receita input, #form-receita textarea, #ajuste-x, #ajuste-y, #ajuste-fonte, #papel-larg, #papel-alt')
         .forEach(function (el) { el.addEventListener('input', atualizar); });
+    ['papel', 'giro', 'posicao'].forEach(function (id) {
+        $(id).addEventListener('change', function () {
+            var a = ajustesDaTela();
+            mostrarAjustes(a);
+            atualizar();
+        });
+    });
     $('mostrar-modelo').addEventListener('change', function () {
         previa.classList.toggle('com-modelo', this.checked);
     });
     $('btn-restaurar').addEventListener('click', function () {
-        $('ajuste-x').value = PADRAO.x;
-        $('ajuste-y').value = PADRAO.y;
-        $('ajuste-fonte').value = PADRAO.fonte;
+        mostrarAjustes(PADRAO);
         atualizar();
     });
     $('btn-limpar').addEventListener('click', function () {
@@ -377,7 +493,17 @@
         $('data').value = hojeISO();
         atualizar();
     });
-    $('btn-imprimir').addEventListener('click', function () { atualizar(); window.print(); });
+    $('btn-imprimir').addEventListener('click', function () {
+        document.body.classList.remove('calibrando');
+        atualizar();
+        window.print();
+    });
+    $('btn-calibrar').addEventListener('click', function () {
+        atualizar();
+        document.body.classList.add('calibrando');
+        window.print();
+    });
+    window.addEventListener('afterprint', function () { document.body.classList.remove('calibrando'); });
     window.addEventListener('resize', escalar);
 
     escalar();
