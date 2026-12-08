@@ -19,7 +19,19 @@
     <style>
         body { font-family: 'Inter', system-ui, sans-serif; background-color: #f0f4f8; }
         .container { max-width: 1000px; }
-        a:focus-visible, input:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+        a:focus-visible, input:focus-visible, button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+        /* Favoritos */
+        .card-fav { position: relative; }
+        .fav-estrela { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border-radius: 999px; font-size: 24px; line-height: 1;
+                       display: flex; align-items: center; justify-content: center; background: transparent; opacity: .55; transition: opacity .15s, transform .15s; }
+        .fav-estrela:hover { opacity: 1; transform: scale(1.1); }
+        .fav-estrela.fav-on { opacity: 1; color: #d97706 !important; }
+        :root[data-tema="escuro"] .fav-estrela.fav-on { color: #fbbf24 !important; }
+        @media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .fav-estrela.fav-on { color: #fbbf24 !important; } }
+        .fav-mini { min-width: 36px; height: 36px; border-radius: 8px; font-size: 18px; font-weight: 700; background: transparent; }
+        .fav-mini:hover:not(:disabled) { background: rgba(127,127,127,.18); }
+        .fav-mini:disabled { opacity: .3; cursor: default; }
+        @media print { .fav-estrela, #favoritos { display: none !important; } }
     </style>
     <link rel="stylesheet" href="assets/tema-escuro.css" media="screen and (prefers-color-scheme: dark)">
     <script src="assets/tema.js"></script>
@@ -33,6 +45,16 @@
             <h1 class="text-3xl md:text-5xl font-bold text-gray-800 mb-2">Mago MFC - Ferramentas Médicas</h1>
             <p class="text-gray-600 text-lg">Escolha a ferramenta que você gostaria de usar.</p>
         </header>
+
+        <section id="favoritos" aria-labelledby="fav-titulo">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <h2 id="fav-titulo" class="text-xl font-bold text-gray-800 border-l-4 border-amber-400 pl-3">★ Favoritos</h2>
+                <button id="fav-organizar" type="button" aria-pressed="false" class="hidden text-sm font-semibold px-3 py-1 rounded-full border border-gray-300 bg-gray-50 hover:bg-gray-100 text-gray-700">Organizar</button>
+            </div>
+            <p id="fav-vazio" class="text-gray-600 bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3">Toque na estrela ☆ de uma ferramenta abaixo para fixá-la aqui.</p>
+            <ol id="fav-lista" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" aria-label="Ferramentas favoritas"></ol>
+            <p id="fav-status" class="text-xs text-gray-500 mt-2" aria-live="polite"></p>
+        </section>
 
         <div>
             <label for="busca" class="sr-only">Buscar ferramenta</label>
@@ -295,7 +317,7 @@
                 let visiveis = 0;
                 sec.querySelectorAll('.card').forEach(c => {
                     const ok = !q || norm(c.textContent + ' ' + sec.querySelector('h2').textContent).includes(q);
-                    c.classList.toggle('hidden', !ok);
+                    (c.closest('.card-fav') || c).classList.toggle('hidden', !ok);
                     if (ok) visiveis++;
                 });
                 sec.classList.toggle('hidden', visiveis === 0);
@@ -313,6 +335,7 @@
         <input name="contato">
         <input name="pagina">
     </form>
+<script src="assets/favoritos.js"></script>
 <script src="assets/apoio.js" defer></script>
 <script src="assets/contato.js" defer></script>
 </body>
