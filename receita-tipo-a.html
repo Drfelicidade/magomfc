@@ -208,7 +208,7 @@
         <section class="bg-gray-50 p-5 sm:p-6 rounded-2xl border border-gray-200">
             <h2 class="section-title text-xl font-bold text-gray-800 mb-4">Papel e ajuste da impressora</h2>
             <p class="text-sm text-gray-600 mb-4">
-                Cada impressora puxa o papel pequeno de um jeito. Escolha aqui o mesmo tamanho de papel que estiver selecionado na janela de impressão e, se preciso, gire e posicione o texto. Tudo fica salvo neste navegador.
+                O padrão já vem para o papel <strong>A4</strong> na janela do Chrome, com a receita na <strong>bandeja manual</strong>, a <strong>parte da prescrição entrando primeiro</strong> e a <strong>face impressa para cima</strong>, centralizada pelas guias (como na Ricoh M 320F). Se a sua impressora for diferente, ajuste aqui. Tudo fica salvo neste navegador.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <label class="block sm:col-span-1">
@@ -268,9 +268,10 @@
         <section class="bg-amber-50 p-5 sm:p-6 rounded-2xl border border-amber-200 text-gray-700">
             <h2 class="text-lg font-bold text-amber-900 mb-2">Como acertar a impressão</h2>
             <ol class="list-decimal pl-5 space-y-2 text-sm">
+                <li>Coloque a receita na <strong>bandeja manual</strong> com a <strong>face impressa para cima</strong> e a <strong>parte da prescrição entrando primeiro</strong>, e encoste as guias laterais nas bordas da receita (ela fica centralizada).</li>
                 <li>Na janela de impressão do Chrome ou Edge, abra <strong>Mais configurações</strong> e confira: <strong>Tamanho do papel</strong> igual ao escolhido acima, <strong>Margens: Nenhuma</strong>, <strong>Escala: Personalizado 100</strong> (não use “Ajustar à área de impressão”) e “Cabeçalhos e rodapés” desmarcado. Se o tamanho do papel da janela for diferente do desta página, o navegador reduz e reposiciona o texto, e ele sai no lugar errado.</li>
-                <li>Se a impressora não oferece 225 x 102 mm, crie esse tamanho no Windows (Painel de Controle &gt; Dispositivos e Impressoras &gt; selecione a impressora &gt; <strong>Propriedades do servidor de impressão</strong> &gt; Formulários &gt; “Criar novo formulário”) ou escolha aqui <strong>A4</strong> e use o mesmo A4 na janela de impressão.</li>
-                <li>Clique em <strong>Imprimir folha de calibração</strong> e imprima em papel comum cortado do tamanho da receita (ou em A4, se escolheu A4), colocado na bandeja manual do mesmo jeito que você coloca a receita. A folha traz as linhas e caixas do modelo e uma régua em mm.</li>
+                <li>Se a impressora reclamar do tamanho do papel na bandeja manual, confirme no painel dela que a bandeja manual aceita tamanho personalizado ou A4. Alternativa: crie no Windows um papel de 225 x 102 mm (Propriedades do servidor de impressão &gt; Formulários), escolha “Receita: 225 x 102 mm” e “Normal” aqui, e use esse papel na janela de impressão.</li>
+                <li>Clique em <strong>Imprimir folha de calibração</strong> e imprima num papel comum cortado no tamanho da receita (10,2 x 22,5 cm), colocado na bandeja manual do mesmo jeito que a receita. A folha traz as linhas e caixas do modelo e uma régua em mm.</li>
                 <li>Coloque a folha impressa sobre a receita contra a luz. Se as linhas saírem giradas, troque a <strong>Direção do texto</strong>. Se saírem no meio da folha, troque a <strong>Posição</strong>. Depois meça a diferença em mm e corrija com o <strong>Deslocamento X/Y</strong>. Repita até as linhas coincidirem.</li>
             </ol>
             <p class="text-xs text-gray-500 mt-3">Use o Google Chrome ou o Microsoft Edge. O Firefox e o Safari nem sempre respeitam o tamanho de página definido.</p>
@@ -311,8 +312,10 @@
             [143.3, 8.3, 83.8], [219.7, 8.3, 83.8], [5.1, 17, 24.8], [45.5, 17, 24.8]]
     };
     var PAPEIS = { receita: [225, 102], word: [220, 100], a4: [210, 297], carta: [216, 279] };
-    var CHAVE = 'mago-receita-a-ajustes';
-    var PADRAO = { x: 0, y: 0, fonte: 10, papel: 'receita', larg: 225, alt: 102, giro: 0, posicao: 'esq' };
+    var CHAVE = 'mago-receita-a-ajustes-v2';
+    // Padrão: A4 no Chrome, receita na bandeja manual com a prescrição entrando primeiro, face para cima,
+    // guias centralizadas (ex.: Ricoh M 320F). A borda da prescrição fica no topo da página e a receita no meio da largura.
+    var PADRAO = { x: 0, y: 0, fonte: 10, papel: 'a4', larg: 210, alt: 297, giro: -90, posicao: 'centro' };
     var $ = function (id) { return document.getElementById(id); };
     var previa = $('previa');
     var impressa = document.querySelector('#impressao .folha');
