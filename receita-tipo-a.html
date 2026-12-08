@@ -258,6 +258,7 @@
                 <button type="button" id="btn-imprimir" class="px-8 py-3 rounded-lg shadow-md text-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 transition">Imprimir receita</button>
                 <button type="button" id="btn-limpar" class="px-6 py-3 rounded-lg text-base font-medium text-gray-700 bg-gray-200 hover:bg-gray-300 transition">Limpar campos</button>
             </div>
+            <p class="text-sm text-gray-600 text-center">Na janela que abrir, <strong>só escolha a impressora e clique em Imprimir</strong>. A receita vai na <strong>bandeja manual</strong>, face impressa para cima, com a parte da prescrição entrando primeiro.</p>
         </section>
 
         <!-- Histórico (na conta do usuário: login único do site, assets/conta.js) -->
@@ -306,12 +307,13 @@
         <section class="bg-gray-50 p-5 sm:p-6 rounded-2xl border border-gray-200">
             <h2 class="section-title text-xl font-bold text-gray-800 mb-4">Papel e ajuste da impressora</h2>
             <p class="text-sm text-gray-600 mb-4">
-                O padrão já vem para o papel <strong>A4</strong> na janela do Chrome, com a receita na <strong>bandeja manual</strong>, a <strong>parte da prescrição entrando primeiro</strong> e a <strong>face impressa para cima</strong>, centralizada pelas guias (como na Ricoh M 320F). Se a sua impressora for diferente, ajuste aqui. Os ajustes ficam salvos neste navegador, separados para cada modelo de receita.
+                O padrão é o papel <strong>Automático</strong>, que usa o papel padrão da impressora (A4 ou Carta) sem precisar mudar nada na janela do Chrome, com a receita na <strong>bandeja manual</strong>, a <strong>parte da prescrição entrando primeiro</strong> e a <strong>face impressa para cima</strong>, centralizada pelas guias (como na Ricoh M 320F). Se a sua impressora for diferente, ajuste aqui. Os ajustes ficam salvos neste navegador, separados para cada modelo de receita.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <label class="block sm:col-span-1">
                     <span class="text-sm font-semibold text-gray-700">Tamanho do papel na impressão</span>
                     <select id="papel" class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900">
+                        <option value="auto">Automático: papel padrão da impressora (recomendado)</option>
                         <option value="receita" id="opcao-papel-receita">Receita: 225 x 102 mm</option>
                         <option value="word">220 x 100 mm (o mesmo do arquivo Word antigo)</option>
                         <option value="a4">A4 (210 x 297 mm)</option>
@@ -367,7 +369,7 @@
             <h2 class="text-lg font-bold text-amber-900 mb-2">Como acertar a impressão</h2>
             <ol class="list-decimal pl-5 space-y-2 text-sm">
                 <li>Coloque a receita na <strong>bandeja manual</strong> com a <strong>face impressa para cima</strong> e a <strong>parte da prescrição entrando primeiro</strong>, e encoste as guias laterais nas bordas da receita (ela fica centralizada).</li>
-                <li>Na janela de impressão do Chrome ou Edge, abra <strong>Mais configurações</strong> e confira: <strong>Tamanho do papel</strong> igual ao escolhido acima, <strong>Margens: Nenhuma</strong>, <strong>Escala: Personalizado 100</strong> (não use “Ajustar à área de impressão”) e “Cabeçalhos e rodapés” desmarcado. Se o tamanho do papel da janela for diferente do desta página, o navegador reduz e reposiciona o texto, e ele sai no lugar errado.</li>
+                <li>Na janela de impressão, <strong>só escolha a impressora e clique em Imprimir</strong>. Com o papel em “Automático”, a página já pede margem zero, escala 100% e sem cabeçalho, e serve para A4 ou Carta. Se o texto sair menor ou fora do lugar, abra <strong>Mais configurações</strong> uma vez e volte <strong>Escala</strong> e <strong>Margens</strong> para “Padrão”: o Chrome lembra a última escolha, inclusive “Ajustar à área de impressão” usada em outro site.</li>
                 <li>Se a impressora reclamar do tamanho do papel na bandeja manual, confirme no painel dela que a bandeja manual aceita tamanho personalizado ou A4. Alternativa: crie no Windows um papel de 225 x 102 mm (Propriedades do servidor de impressão &gt; Formulários), escolha “Receita: 225 x 102 mm” e “Normal” aqui, e use esse papel na janela de impressão.</li>
                 <li>Clique em <strong>Imprimir folha de calibração</strong> e imprima num papel comum cortado no tamanho da receita escolhida (10,2 x 22,5 cm ou 10 x 22,1 cm), colocado na bandeja manual do mesmo jeito que a receita. A folha traz as linhas e caixas do modelo e uma régua em mm.</li>
                 <li>Coloque a folha impressa sobre a receita contra a luz. Se as linhas saírem giradas, troque a <strong>Direção do texto</strong>. Se saírem no meio da folha, troque a <strong>Posição</strong>. Depois meça a diferença em mm e corrija com o <strong>Deslocamento X/Y</strong>. Repita até as linhas coincidirem.</li>
@@ -454,10 +456,12 @@
     try { if (MODELOS[localStorage.getItem(CHAVE_MODELO)]) modelo = localStorage.getItem(CHAVE_MODELO); } catch (e) { /* padrão */ }
     var M = function () { return MODELOS[modelo]; };
 
-    var PAPEIS = { receita: null, word: [220, 100], a4: [210, 297], carta: [216, 279] }; // receita = tamanho do modelo escolhido
-    // Padrão: A4 no Chrome, receita na bandeja manual com a prescrição entrando primeiro, face para cima,
+    var PAPEIS = { auto: null, receita: null, word: [220, 100], a4: [210, 297], carta: [216, 279] }; // receita = tamanho do modelo escolhido
+    // Padrão: papel automático no Chrome, receita na bandeja manual com a prescrição entrando primeiro, face para cima,
     // guias centralizadas (ex.: Ricoh M 320F). A borda da prescrição fica no topo da página e a receita no meio da largura.
-    var PADRAO = { x: 0, y: 0, fonte: 10, papel: 'a4', larg: 210, alt: 297, giro: -90, posicao: 'centro' };
+    // "auto" não fixa o tamanho da página: vale o papel padrão da impressora (A4 ou Carta) e a receita é
+    // centralizada pela própria página, então não é preciso mexer no tamanho do papel na janela de impressão.
+    var PADRAO = { x: 0, y: 0, fonte: 10, papel: 'auto', larg: 210, alt: 297, giro: -90, posicao: 'centro' };
     var $ = function (id) { return document.getElementById(id); };
     var previa = $('previa');
     var impressa = document.querySelector('#impressao .folha');
@@ -465,6 +469,7 @@
     document.head.appendChild(estiloPagina);
 
     function tamanhoPapel(a) {
+        if (a.papel === 'auto') return null;
         if (a.papel === 'receita') return [M().larg, M().alt];
         return PAPEIS[a.papel] || [a.larg, a.alt];
     }
@@ -473,7 +478,7 @@
         try {
             var v = JSON.parse(localStorage.getItem(M().chaveAjustes) || '{}');
             ['x', 'y', 'fonte', 'larg', 'alt', 'giro'].forEach(function (k) { if (isFinite(v[k]) && v[k] !== null && v[k] !== '') r[k] = +v[k]; });
-            if (v.papel in PAPEIS || v.papel === 'pers') r.papel = v.papel;
+            if (v.papel in PAPEIS || v.papel === 'pers') r.papel = v.papel === 'a4' ? 'auto' : v.papel;
             if (v.posicao === 'centro' || v.posicao === 'esq') r.posicao = v.posicao;
         } catch (e) { /* usa o padrão */ }
         return r;
@@ -499,7 +504,7 @@
     function mostrarAjustes(a) {
         $('ajuste-x').value = a.x; $('ajuste-y').value = a.y; $('ajuste-fonte').value = a.fonte;
         $('papel').value = a.papel; $('giro').value = String(a.giro); $('posicao').value = a.posicao;
-        var tam = tamanhoPapel(a);
+        var tam = tamanhoPapel(a) || ['', ''];
         $('papel-larg').value = tam[0]; $('papel-alt').value = tam[1];
         $('papel-larg').disabled = $('papel-alt').disabled = a.papel !== 'pers';
         $('opcao-papel-receita').textContent = 'Receita: ' + M().larg + ' x ' + M().alt + ' mm';
@@ -571,22 +576,37 @@
     }
 
     // Página de impressão: tamanho do papel escolhido; a receita é posicionada (e girada, se preciso) dentro dela.
+    // Margem zero e conteúdo menor que a página: o Chrome imprime em 100% e sem cabeçalho/rodapé.
     function configurarPagina(a) {
         var tam = tamanhoPapel(a);
-        var W = tam[0], H = tam[1], L = M().larg, A = M().alt;
+        var L = M().larg, A = M().alt;
         var girado = a.giro !== 0;
-        var ocupaL = girado ? A : L;
-        var esq = a.posicao === 'centro' ? Math.max(0, (W - ocupaL) / 2) : 0;
-        var t;
-        if (a.giro === 90) t = 'translate(' + (esq + A) + 'mm,0) rotate(90deg)';
-        else if (a.giro === -90) t = 'translate(' + esq + 'mm,' + L + 'mm) rotate(-90deg)';
-        else t = 'translate(' + esq + 'mm,0)';
-        impressa.style.transform = t;
+        var ocupaL = girado ? A : L, ocupaA = girado ? L : A;
         var cont = $('impressao');
-        cont.style.width = W + 'mm';
-        cont.style.height = H + 'mm';
-        estiloPagina.textContent = '@page{size:' + W + 'mm ' + H + 'mm;margin:0}' +
-            '@media print{html,body{width:' + W + 'mm;height:' + H + 'mm;overflow:hidden}}';
+        var esq, W, H;
+        if (tam) {
+            W = tam[0]; H = tam[1];
+            esq = (a.posicao === 'centro' ? Math.max(0, (W - ocupaL) / 2) : 0) + 'mm';
+        } else {
+            // Automático: largura da página = a do papel da impressora; centraliza por porcentagem.
+            esq = a.posicao === 'centro' ? 'calc(50% - ' + (ocupaL / 2) + 'mm)' : '0mm';
+        }
+        // a posição horizontal vai em "left" (aceita calc com %); a rotação, no transform
+        impressa.style.left = esq;
+        if (a.giro === 90) impressa.style.transform = 'translate(' + A + 'mm,0) rotate(90deg)';
+        else if (a.giro === -90) impressa.style.transform = 'translate(0,' + L + 'mm) rotate(-90deg)';
+        else impressa.style.transform = 'none';
+        if (tam) {
+            cont.style.width = W + 'mm';
+            cont.style.height = H + 'mm';
+            estiloPagina.textContent = '@page{size:' + W + 'mm ' + H + 'mm;margin:0}' +
+                '@media print{html,body{width:' + W + 'mm;height:' + H + 'mm;overflow:hidden}}';
+        } else {
+            cont.style.width = '100%';
+            cont.style.height = ocupaA + 'mm';
+            estiloPagina.textContent = '@page{size:' + (girado ? 'portrait' : 'landscape') + ';margin:0}' +
+                '@media print{html,body{width:100%;height:' + ocupaA + 'mm;overflow:hidden}}';
+        }
     }
 
     function transbordou(el) {
