@@ -46,6 +46,21 @@
             <p class="text-gray-600 text-lg">Escolha a ferramenta que você gostaria de usar.</p>
         </header>
 
+        <!-- Conta: login único do site (assets/conta.js). Calculadoras não exigem login. -->
+        <section id="conta" aria-label="Sua conta" class="rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <p class="text-gray-700" aria-live="polite">
+                <span data-conta-se="carregando">Verificando sua conta…</span>
+                <span data-conta-se="anonimo" class="hidden">Você não está conectado. <span class="text-gray-600">Entre para sincronizar os favoritos e guardar o histórico do Leitor de Exames e das receitas.</span></span>
+                <span data-conta-se="indisponivel" class="hidden">O serviço de contas não respondeu. As ferramentas funcionam normalmente; tente entrar mais tarde.</span>
+                <span data-conta-se="logado" class="hidden"><span aria-hidden="true">✅</span> Conectado como <strong data-conta-email class="break-words"></strong></span>
+            </p>
+            <div class="flex gap-2 shrink-0">
+                <button type="button" data-conta-entrar data-conta-se="anonimo indisponivel" class="hidden flex-1 sm:flex-none px-5 py-2 rounded-full font-bold text-white bg-blue-700 hover:bg-blue-800">Entrar</button>
+                <button type="button" data-conta-criar data-conta-se="anonimo indisponivel" class="hidden flex-1 sm:flex-none px-5 py-2 rounded-full font-bold text-gray-800 bg-white border border-gray-300 hover:bg-gray-100">Criar conta</button>
+                <button type="button" data-conta-sair data-conta-se="logado" class="hidden flex-1 sm:flex-none px-5 py-2 rounded-full font-bold text-red-700 bg-red-50 border border-red-300 hover:bg-red-100">Sair</button>
+            </div>
+        </section>
+
         <section id="favoritos" aria-labelledby="fav-titulo">
             <div class="flex items-center justify-between gap-2 mb-3">
                 <h2 id="fav-titulo" class="text-xl font-bold text-gray-800 border-l-4 border-amber-400 pl-3">★ Favoritos</h2>
@@ -367,6 +382,7 @@
         <input name="contato">
         <input name="pagina">
     </form>
+<script src="assets/conta.js"></script>
 <script src="assets/favoritos.js"></script>
 <script src="assets/apoio.js" defer></script>
 <script src="assets/contato.js" defer></script>

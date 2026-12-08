@@ -1,7 +1,7 @@
 // Service worker do site: permite consultar as Manobras do Exame Físico sem internet.
 // Só trata as páginas/arquivos listados; as demais páginas (login, IA, funções Netlify) nunca passam pelo cache.
-const VERSAO = 'manobras-v4';
-const ARQUIVOS = ['manobras-exame-fisico.html', 'data/manobras.json', 'assets/tema-escuro.css', 'assets/tema.js', 'assets/aviso.js', 'assets/favicon.svg', 'assets/favicon-32.png', 'assets/apple-touch-icon.png', 'regras-ottawa-tornozelo.html', 'calculadora-nihss.html', 'index.html', 'assets/favoritos.js'];
+const VERSAO = 'manobras-v5';
+const ARQUIVOS = ['manobras-exame-fisico.html', 'data/manobras.json', 'assets/tema-escuro.css', 'assets/tema.js', 'assets/aviso.js', 'assets/favicon.svg', 'assets/favicon-32.png', 'assets/apple-touch-icon.png', 'regras-ottawa-tornozelo.html', 'calculadora-nihss.html', 'index.html', 'assets/favoritos.js', 'assets/conta.js'];
 const CDN = 'https://cdn.tailwindcss.com/';
 
 self.addEventListener('install', e => {

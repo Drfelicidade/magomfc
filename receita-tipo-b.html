@@ -242,7 +242,7 @@
             </div>
         </section>
 
-        <!-- Histórico (na conta do usuário, mesmo login do Leitor de Exames) -->
+        <!-- Histórico (na conta do usuário: login único do site, assets/conta.js) -->
         <section class="bg-indigo-50 p-5 sm:p-6 rounded-2xl border border-indigo-200">
             <h2 class="section-title text-xl font-bold text-indigo-900 mb-3">Histórico de receitas</h2>
 
@@ -252,21 +252,18 @@
 
             <div id="hist-login" class="hidden">
                 <p class="text-sm text-gray-700 mb-4">
-                    Entre com a sua conta para guardar as receitas impressas e refazê-las depois. É a mesma conta do Leitor de Exames. Só você, com o seu login, vê o seu histórico. Sem entrar, a receita pode ser preenchida e impressa normalmente, mas não fica guardada.
+                    Entre com a sua conta para guardar as receitas impressas e refazê-las depois. É a mesma conta de todo o Mago MFC (página inicial, favoritos e Leitor de Exames). Só você, com o seu login, vê o seu histórico. Sem entrar, a receita pode ser preenchida e impressa normalmente, mas não fica guardada.
                 </p>
-                <form id="hist-form-login" class="grid grid-cols-1 sm:grid-cols-2 gap-3" onsubmit="return false">
-                    <input type="email" id="auth-email" autocomplete="username" placeholder="E-mail" class="w-full p-3 border border-gray-300 rounded-xl bg-white text-gray-900">
-                    <input type="password" id="auth-senha" autocomplete="current-password" placeholder="Senha" class="w-full p-3 border border-gray-300 rounded-xl bg-white text-gray-900">
-                    <div id="auth-erro" class="hidden sm:col-span-2 p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200"></div>
-                    <button type="submit" id="btn-entrar" class="py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition">Entrar</button>
-                    <button type="button" id="btn-criar-conta" class="py-3 bg-gray-100 text-gray-800 font-bold rounded-xl hover:bg-gray-200 transition">Criar nova conta</button>
-                </form>
+                <div class="flex flex-wrap gap-3">
+                    <button type="button" data-conta-entrar class="flex-1 sm:flex-none py-3 px-6 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition">Entrar</button>
+                    <button type="button" data-conta-criar class="flex-1 sm:flex-none py-3 px-6 bg-gray-100 text-gray-800 font-bold rounded-xl hover:bg-gray-200 transition">Criar nova conta</button>
+                </div>
             </div>
 
             <div id="hist-conteudo" class="hidden">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <p class="text-sm text-gray-700">Conectado como <strong id="hist-usuario"></strong></p>
-                    <button type="button" id="btn-sair" class="px-4 py-1.5 rounded-full text-sm font-bold text-gray-700 bg-gray-100 hover:bg-red-100 hover:text-red-700 transition">Sair</button>
+                    <button type="button" id="btn-sair" data-conta-sair class="px-4 py-1.5 rounded-full text-sm font-bold text-gray-700 bg-gray-100 hover:bg-red-100 hover:text-red-700 transition">Sair</button>
                 </div>
                 <p class="text-sm text-gray-700 mb-4">
                     As receitas impressas ficam guardadas na sua conta e só você tem acesso. Use <strong>Refazer</strong> para carregar uma receita antiga com a data de hoje. Você pode apagar qualquer receita, ou todas, quando quiser.
@@ -730,7 +727,7 @@
         unicos(valores).slice(0, 60).forEach(function (v) { var o = document.createElement('option'); o.value = v; dl.appendChild(o); });
     }
 
-    // O histórico fica na conta do usuário (Firebase, mesmo login do Leitor de Exames).
+    // O histórico fica na conta do usuário (Firebase, login único do site em assets/conta.js).
     // O módulo de login, no fim da página, liga a "nuvem" por meio de window.ReceitaB.
     var historicoCache = [];
     var nuvem = null; // { salvar(entrada), apagar(id), apagarTudo() } quando há usuário conectado
@@ -896,75 +893,55 @@
     mostrarHistorico();
 })();
 </script>
+<script src="assets/conta.js"></script>
 <script type="module">
-    // Login e histórico na nuvem: mesmo Firebase (Auth + Firestore) do Leitor de Exames.
+    // Histórico na nuvem. O login é o da conta única do site (assets/conta.js); aqui só entra o Firestore.
     // Cada receita fica em usuarios/{uid}/receitas_b/{id} (B e B2 juntas, com o campo modelo). Regra necessária no Firestore:
     //   match /usuarios/{uid}/receitas_b/{id} { allow read, write: if request.auth != null && request.auth.uid == uid; }
     const R = window.ReceitaB;
-    const $ = (id) => document.getElementById(id);
     const LIMITE = 300;
-    try {
-        const [{ initializeApp }, A, F] = await Promise.all([
-            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
-            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
-            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
-        ]);
-        const resp = await fetch('/.netlify/functions/get-firebase-config');
-        const config = resp.ok ? await resp.json() : null;
-        if (!config || !config.apiKey) throw new Error('Firebase sem configuração');
-        const app = initializeApp(config);
-        const auth = A.getAuth(app);
-        const db = F.getFirestore(app);
-        let pararEscuta = null;
+    const conta = window.MagoConta;
+    let F = null, db = null, pararEscuta = null;
+    const colecao = (uid) => F.collection(db, 'usuarios', uid, 'receitas_b');
 
-        const colecao = (uid) => F.collection(db, 'usuarios', uid, 'receitas_b');
-        const erroAuth = (msg) => { $('auth-erro').textContent = msg; $('auth-erro').classList.toggle('hidden', !msg); };
-
-        A.onAuthStateChanged(auth, async (user) => {
-            if (pararEscuta) { pararEscuta(); pararEscuta = null; }
-            if (!user) { R.desconectar(); return; }
-            const uid = user.uid;
-            R.conectar({
-                salvar: (e) => F.setDoc(F.doc(colecao(uid), e.id), { impressa: e.impressa, modelo: e.modelo || 'B', d: e.d }),
-                apagar: (id) => F.deleteDoc(F.doc(colecao(uid), String(id))),
-                apagarTudo: async () => {
-                    const snap = await F.getDocs(colecao(uid));
-                    const docs = snap.docs;
-                    for (let i = 0; i < docs.length; i += 400) {
-                        const lote = F.writeBatch(db);
-                        docs.slice(i, i + 400).forEach((d) => lote.delete(d.ref));
-                        await lote.commit();
-                    }
-                }
-            }, user.email);
-            const q = F.query(colecao(uid), F.orderBy('impressa', 'desc'), F.limit(LIMITE));
-            pararEscuta = F.onSnapshot(q, (snap) => {
-                R.aviso('');
-                R.definirHistorico(snap.docs.map((d) => ({ id: d.id, impressa: d.data().impressa, modelo: d.data().modelo || 'B', d: d.data().d || {} })));
-            }, (erro) => {
-                console.error('Erro ao ler o histórico (regras do Firestore?)', erro);
-                R.aviso(erro && erro.code === 'permission-denied'
-                    ? 'O histórico ainda não está liberado no banco de dados (permissão negada). O administrador do site precisa adicionar a regra de acesso às receitas no Firestore.'
-                    : 'Não foi possível carregar o histórico. Verifique a conexão.');
-            });
-        });
-
-        $('hist-form-login').addEventListener('submit', async () => {
-            erroAuth('');
-            try { await A.signInWithEmailAndPassword(auth, $('auth-email').value.trim(), $('auth-senha').value); $('auth-senha').value = ''; }
-            catch (e) { erroAuth('Erro ao entrar. Verifique seu e-mail e senha.'); }
-        });
-        $('btn-criar-conta').addEventListener('click', async () => {
-            erroAuth('');
-            if (!$('auth-email').value.trim() || !$('auth-senha').value) { erroAuth('Preencha e-mail e senha para criar a conta.'); return; }
-            try { await A.createUserWithEmailAndPassword(auth, $('auth-email').value.trim(), $('auth-senha').value); $('auth-senha').value = ''; }
-            catch (e) { erroAuth('Erro ao criar conta. A senha deve ter 6 ou mais caracteres.'); }
-        });
-        $('btn-sair').addEventListener('click', () => A.signOut(auth));
-    } catch (e) {
-        console.warn('Histórico indisponível:', e);
-        R.indisponivel();
+    async function prepararBanco() {
+        if (db) return;
+        const f = await conta.carregar();
+        F = await import(conta.VERSAO_FIREBASE + 'firebase-firestore.js');
+        db = F.getFirestore(f.app);
     }
+
+    conta.aoMudar(async (user, estado) => {
+        if (pararEscuta) { pararEscuta(); pararEscuta = null; }
+        if (estado === 'indisponivel') { R.indisponivel(); return; }
+        if (!user) { R.desconectar(); return; }
+        try { await prepararBanco(); } catch (e) { console.warn('Histórico indisponível:', e); R.indisponivel(); return; }
+        if (conta.usuario() !== user) return; // saiu ou trocou de conta enquanto carregava
+        const uid = user.uid;
+        R.conectar({
+            salvar: (e) => F.setDoc(F.doc(colecao(uid), e.id), { impressa: e.impressa, modelo: e.modelo || 'B', d: e.d }),
+            apagar: (id) => F.deleteDoc(F.doc(colecao(uid), String(id))),
+            apagarTudo: async () => {
+                const snap = await F.getDocs(colecao(uid));
+                const docs = snap.docs;
+                for (let i = 0; i < docs.length; i += 400) {
+                    const lote = F.writeBatch(db);
+                    docs.slice(i, i + 400).forEach((d) => lote.delete(d.ref));
+                    await lote.commit();
+                }
+            }
+        }, user.email);
+        const q = F.query(colecao(uid), F.orderBy('impressa', 'desc'), F.limit(LIMITE));
+        pararEscuta = F.onSnapshot(q, (snap) => {
+            R.aviso('');
+            R.definirHistorico(snap.docs.map((d) => ({ id: d.id, impressa: d.data().impressa, modelo: d.data().modelo || 'B', d: d.data().d || {} })));
+        }, (erro) => {
+            console.error('Erro ao ler o histórico (regras do Firestore?)', erro);
+            R.aviso(erro && erro.code === 'permission-denied'
+                ? 'O histórico ainda não está liberado no banco de dados (permissão negada). O administrador do site precisa adicionar a regra de acesso às receitas no Firestore.'
+                : 'Não foi possível carregar o histórico. Verifique a conexão.');
+        });
+    });
 </script>
 <script src="assets/aviso.js" defer></script>
 <script src="assets/apoio.js" defer></script>
