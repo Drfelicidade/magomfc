@@ -1,6 +1,6 @@
 /*
- * Lista de medicamentos e lógica de sugestões compartilhadas pelas páginas de receita
- * (receita-tipo-a.html e receita-tipo-b.html).
+ * Lista de medicamentos e lógica de sugestões da página de receitas controladas
+ * (receitas-controladas.html: receitas A, B e B2).
  *
  * Cada medicamento tem apresentações; cada apresentação tem forma, doses, posologias e a unidade
  * usada na quantidade. As sugestões de dose, quantidade e posologia saem só das apresentações

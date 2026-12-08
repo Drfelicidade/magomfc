@@ -13,8 +13,19 @@
     var organizando = false;
     var aoMudar = null; // definido quando a sincronização com a conta está ativa
 
+    // Páginas que mudaram de endereço: quem favoritou a antiga passa a ter a nova (sem repetir).
+    var RENOMEADAS = { 'receita-tipo-a.html': 'receitas-controladas.html', 'receita-tipo-b.html': 'receitas-controladas.html' };
+    function atualizarEnderecos(v) {
+        var r = [];
+        v.forEach(function (h) {
+            if (typeof h !== 'string') return;
+            h = RENOMEADAS[h] || h;
+            if (r.indexOf(h) < 0) r.push(h);
+        });
+        return r;
+    }
     function ler() {
-        try { var v = JSON.parse(localStorage.getItem(CHAVE) || '[]'); return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : []; }
+        try { var v = JSON.parse(localStorage.getItem(CHAVE) || '[]'); return Array.isArray(v) ? atualizarEnderecos(v) : []; }
         catch (e) { return []; }
     }
     function gravarLocal(v) { try { localStorage.setItem(CHAVE, JSON.stringify(v)); } catch (e) { /* sem armazenamento: vale só nesta visita */ } }
@@ -160,7 +171,7 @@
             try {
                 var snap = await fs.getDoc(ref);
                 if (conta.usuario() !== user) return;
-                var remota = snap.exists() && Array.isArray(snap.data().lista) ? snap.data().lista.filter(function (x) { return typeof x === 'string'; }) : null;
+                var remota = snap.exists() && Array.isArray(snap.data().lista) ? atualizarEnderecos(snap.data().lista) : null;
                 var jaSincronizado = localStorage.getItem(CHAVE_SYNC) === user.uid;
                 var nova;
                 if (remota && jaSincronizado) nova = remota; // a conta é a referência (inclui o que foi removido em outro aparelho)
@@ -168,7 +179,7 @@
                 else nova = favs.slice();
                 try { localStorage.setItem(CHAVE_SYNC, user.uid); } catch (e) { /* ignora */ }
                 if (JSON.stringify(nova) !== JSON.stringify(favs)) { favs = nova; gravarLocal(favs); desenhar(); }
-                if (!remota || JSON.stringify(nova) !== JSON.stringify(remota)) enviar(favs.slice());
+                if (!remota || JSON.stringify(nova) !== JSON.stringify(snap.data().lista)) enviar(favs.slice());
                 aoMudar = enviar;
                 mostrarStatus('Sincronizados com sua conta.');
                 // mudanças feitas em outro aparelho
@@ -178,7 +189,7 @@
                     if (!Array.isArray(l)) return;
                     var txt = JSON.stringify(l);
                     if (timer !== null || txt === JSON.stringify(favs)) return; // há mudança local ainda por enviar
-                    favs = l.filter(function (x) { return typeof x === 'string'; });
+                    favs = atualizarEnderecos(l);
                     gravarLocal(favs);
                     desenhar();
                 }, function (e) { console.warn('Favoritos: sincronização interrompida.', e); });

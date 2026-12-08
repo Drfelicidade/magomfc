@@ -15,6 +15,8 @@ hoje = datetime.date.today().isoformat()
 urls = []
 for f in sorted(glob.glob('*.html')):
     s = open(f, encoding='utf-8').read()
+    if '<!-- seo:ignorar' in s:  # páginas que só redirecionam para outra (endereços antigos)
+        continue
     s = re.sub(r'\n?[ \t]*<!-- seo:inicio -->.*?<!-- seo:fim -->', '', s, flags=re.S)
     s = s.replace('<html lang="pt-PT">', '<html lang="pt-BR">')
     titulo = html.unescape(re.search(r'<title>(.*?)</title>', s, re.S).group(1).strip())

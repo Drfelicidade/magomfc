@@ -11,3 +11,29 @@
   for = "/sw.js"
   [headers.values]
     Cache-Control = "no-cache"
+
+# As páginas das receitas A e B viraram uma só (Receitas controladas). Os endereços antigos continuam funcionando
+# e já abrem no tipo certo; o modelo (225/221 ou B/B2) é o último usado neste navegador.
+[[redirects]]
+  from = "/receita-tipo-a.html"
+  to = "/receitas-controladas.html?tipo=A"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/receita-tipo-a"
+  to = "/receitas-controladas.html?tipo=A"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/receita-tipo-b.html"
+  to = "/receitas-controladas.html?tipo=B"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/receita-tipo-b"
+  to = "/receitas-controladas.html?tipo=B"
+  status = 301
+  force = true
