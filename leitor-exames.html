@@ -53,31 +53,18 @@
     <!-- ========================================== -->
     <!-- TELA DE LOGIN                              -->
     <!-- ========================================== -->
-    <div id="auth-section" class="container mx-auto max-w-md p-8 bg-white rounded-3xl shadow-xl space-y-6 hidden">
-        <div class="text-center mb-8">
-            <h1 class="text-4xl font-bold text-gray-800 mb-2">Login</h1>
-            <p class="text-gray-600">Acesse sua conta para salvar suas análises em nuvem.</p>
+    <div id="auth-section" class="container mx-auto max-w-md p-8 bg-white rounded-3xl shadow-xl space-y-6">
+        <div class="text-center">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Leitor de Exames</h1>
+            <p class="text-gray-600">Entre na sua conta para transcrever exames e salvar as análises em nuvem. É a mesma conta de todo o Mago MFC (página inicial, favoritos e receitas).</p>
         </div>
-
-        <form id="login-form" class="space-y-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
-                <input type="email" id="auth-email" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500" placeholder="medico@exemplo.com" required>
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Senha</label>
-                <input type="password" id="auth-password" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500" placeholder="••••••••" required>
-            </div>
-            
-            <div id="auth-error" class="hidden p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200"></div>
-
-            <button type="submit" id="btn-login" class="w-full py-3 bg-amber-600 text-white font-bold rounded-xl hover:bg-amber-700 transition shadow-md">
-                Entrar
-            </button>
-            <button type="button" id="btn-register" class="w-full py-3 bg-gray-100 text-gray-800 font-bold rounded-xl hover:bg-gray-200 transition">
-                Criar Nova Conta
-            </button>
-        </form>
+        <p data-conta-se="carregando" class="text-center text-gray-600">Verificando sua conta…</p>
+        <p data-conta-se="indisponivel" class="hidden p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">O serviço de contas não respondeu. Verifique a conexão e tente entrar de novo.</p>
+        <div data-conta-se="anonimo indisponivel" class="hidden space-y-3">
+            <button type="button" data-conta-entrar class="w-full py-3 bg-amber-600 text-white font-bold rounded-xl hover:bg-amber-700 transition shadow-md">Entrar</button>
+            <button type="button" data-conta-criar class="w-full py-3 bg-gray-100 text-gray-800 font-bold rounded-xl hover:bg-gray-200 transition">Criar nova conta</button>
+        </div>
+        <p class="text-center"><a href="index.html" class="text-sm text-gray-600 underline">&larr; Voltar ao Menu</a></p>
     </div>
 
     <!-- ========================================== -->
@@ -86,7 +73,7 @@
     <div id="app-section" class="container mx-auto max-w-4xl p-8 bg-white rounded-3xl shadow-xl space-y-10 relative hidden">
         
         <!-- Botão Sair -->
-        <button id="btn-logout" class="absolute top-6 right-6 px-4 py-2 bg-gray-100 hover:bg-red-100 text-gray-700 hover:text-red-700 font-bold rounded-full transition shadow-sm text-sm flex items-center gap-2">
+        <button id="btn-logout" type="button" data-conta-sair class="absolute top-6 right-6 px-4 py-2 bg-gray-100 hover:bg-red-100 text-gray-700 hover:text-red-700 font-bold rounded-full transition shadow-sm text-sm flex items-center gap-2">
             Sair
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
         </button>
@@ -196,123 +183,50 @@
     <!-- LÓGICA DE BACKEND E SISTEMA                -->
     <!-- ========================================== -->
     <script src="assets/exames-merge.js"></script>
+    <script src="assets/conta.js"></script>
     <script type="module">
-        // Importações do Firebase
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        // Login: conta única do site (assets/conta.js). Aqui só entram o Firestore e a tela do Leitor.
+        const conta = window.MagoConta;
 
-        // ==========================================
-        // 1. CONFIGURAÇÃO SEGURA DO FIREBASE
-        // ==========================================
-        let firebaseConfig = {};
-        let appId = 'leitor-exames';
-
-        // Busca credenciais dinamicamente via Netlify Proxy
-        if (typeof __firebase_config !== 'undefined') {
-            firebaseConfig = JSON.parse(__firebase_config);
-            appId = typeof __app_id !== 'undefined' ? __app_id : appId;
-        } else {
-            try {
-                const configResponse = await fetch('/.netlify/functions/get-firebase-config');
-                if (configResponse.ok) {
-                    firebaseConfig = await configResponse.json();
-                } else {
-                    console.warn("Função get-firebase-config não encontrada.");
-                }
-            } catch (error) {
-                console.error("Erro ao carregar as credenciais seguras do Firebase.", error);
-            }
-        }
-
-        let auth, db, app;
-        if (firebaseConfig && Object.keys(firebaseConfig).length > 0) {
-            app = initializeApp(firebaseConfig);
-            auth = getAuth(app);
-            db = getFirestore(app);
-        }
-
+        let auth = null, db = null;
         let currentUser = null;
         let unsubSnapshot = null;
 
         // Gestão de UI
         const authSection = document.getElementById('auth-section');
         const appSection = document.getElementById('app-section');
-        const loginForm = document.getElementById('login-form');
-        const emailInput = document.getElementById('auth-email');
-        const passwordInput = document.getElementById('auth-password');
-        const authError = document.getElementById('auth-error');
-        
+
         // Elementos do Botão de Copiar (Resultado Novo)
         const btnCopy = document.getElementById('btn-copy');
         const btnCopyText = document.getElementById('btn-copy-text');
-        
+
         // Elementos do Botão de Copiar (Histórico)
         const btnCopyHistory = document.getElementById('btn-copy-history');
         const btnCopyHistoryText = document.getElementById('btn-copy-history-text');
         const historyText = document.getElementById('history-text');
 
-        // Monitora o estado de autenticação
-        if (auth) {
-            onAuthStateChanged(auth, (user) => {
-                if (user) {
-                    currentUser = user;
-                    authSection.classList.add('hidden');
-                    appSection.classList.remove('hidden');
-                    loadLastAnalysis(user.uid); // Chama histórico automaticamente
-                } else {
-                    currentUser = null;
-                    authSection.classList.remove('hidden');
-                    appSection.classList.add('hidden');
-                    if (unsubSnapshot) {
-                        unsubSnapshot();
-                        unsubSnapshot = null;
-                    }
-                }
-            });
-
-            // Autenticação Inicial Silenciosa (Para Canvas/Testes)
-            const initAuth = async () => {
-                try {
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    }
-                } catch (e) { console.log(e); }
-            };
-            initAuth();
-
-            // Botões de Autenticação
-            document.getElementById('btn-login').addEventListener('click', async (e) => {
-                e.preventDefault();
-                authError.classList.add('hidden');
-                try {
-                    await signInWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
-                } catch (error) {
-                    authError.textContent = "Erro ao entrar. Verifique seu e-mail e senha.";
-                    authError.classList.remove('hidden');
-                }
-            });
-
-            document.getElementById('btn-register').addEventListener('click', async () => {
-                if(!emailInput.value || !passwordInput.value) {
-                    authError.textContent = "Preencha e-mail e senha para criar conta.";
-                    authError.classList.remove('hidden');
-                    return;
-                }
-                try {
-                    await createUserWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
-                } catch (error) {
-                    authError.textContent = "Erro ao criar conta. A senha deve ter 6+ caracteres.";
-                    authError.classList.remove('hidden');
-                }
-            });
-
-            document.getElementById('btn-logout').addEventListener('click', () => signOut(auth));
-        } else {
-            // Sem firebase configurado, abre o app direto (modo de contingência)
-            authSection.classList.add('hidden');
-            appSection.classList.remove('hidden');
+        // Firebase (App + Auth) vem do módulo da conta; o Firestore é importado aqui, na mesma versão.
+        let doc, setDoc, onSnapshot;
+        async function prepararBanco() {
+            if (db) return;
+            const [f, F] = await Promise.all([conta.carregar(), import(conta.VERSAO_FIREBASE + 'firebase-firestore.js')]);
+            ({ doc, setDoc, onSnapshot } = F);
+            auth = f.auth;
+            db = F.getFirestore(f.app);
         }
+        // o Leitor sempre precisa saber se há sessão: carrega o Firebase mesmo sem sessão salva
+        prepararBanco().catch((e) => console.warn('Conta indisponível:', e));
+
+        // Monitora o estado de autenticação (o mesmo em todas as páginas do site)
+        conta.aoMudar(async (user) => {
+            if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
+            currentUser = user;
+            authSection.classList.toggle('hidden', !!user);
+            appSection.classList.toggle('hidden', !user);
+            if (!user) return;
+            try { await prepararBanco(); } catch (e) { console.warn('Banco indisponível:', e); return; }
+            if (conta.usuario() === user && !unsubSnapshot) loadLastAnalysis(user.uid); // Chama histórico automaticamente
+        });
 
         // ==========================================
         // 2. BANCO DE DADOS (Salvar/Carregar)
@@ -321,9 +235,7 @@
         let historicoNuvem = []; // análises salvas, da mais recente para a mais antiga
 
         function docDoUsuario(uid) {
-            return (typeof __firebase_config !== 'undefined')
-                ? doc(db, 'artifacts', appId, 'users', uid, 'analises', 'ultima')
-                : doc(db, 'usuarios', uid);
+            return doc(db, 'usuarios', uid);
         }
 
         // substituirUltima: o usuário corrigiu o texto da análise que acabou de ser salva

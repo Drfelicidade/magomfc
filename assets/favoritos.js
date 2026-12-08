@@ -1,5 +1,5 @@
 // Favoritos da página inicial: estrela em cada cartão (.card) e atalhos na seção #favoritos.
-// Salva no navegador (localStorage). Se o usuário estiver logado no Firebase (mesmo login do Leitor de Exames),
+// Salva no navegador (localStorage). Se o usuário estiver logado na conta do site (assets/conta.js),
 // sincroniza também em usuarios/{uid}/preferencias/favoritos. Os favoritos são guardados pelo endereço (href) da ferramenta.
 (function () {
     var CHAVE = 'mago-favoritos';
@@ -126,46 +126,27 @@
     desenhar();
 
     // ---------- Sincronização com a conta (Firebase) ----------
-    // Só carrega o Firebase se já houver sessão salva neste navegador, para não pesar a página de quem não usa login.
-    function haSessaoFirebase() {
-        return new Promise(function (res) {
-            if (!window.indexedDB) return res(false);
-            var req, novo = false;
-            try { req = indexedDB.open('firebaseLocalStorageDb'); } catch (e) { return res(false); }
-            req.onupgradeneeded = function (e) { novo = true; e.target.transaction.abort(); }; // não cria o banco à toa
-            req.onerror = function () { res(false); };
-            req.onsuccess = function () {
-                var db = req.result;
-                if (novo || !db.objectStoreNames.contains('firebaseLocalStorage')) { db.close(); return res(false); }
-                try {
-                    var c = db.transaction('firebaseLocalStorage', 'readonly').objectStore('firebaseLocalStorage').count();
-                    c.onsuccess = function () { db.close(); res(c.result > 0); };
-                    c.onerror = function () { db.close(); res(false); };
-                } catch (e) { db.close(); res(false); }
-            };
-        });
-    }
+    // O login é o da conta única do site (assets/conta.js), que só baixa o Firebase se houver sessão salva.
     function mostrarStatus(html) { status.innerHTML = html; }
-    var CONVITE = '<a href="leitor-exames.html" class="underline">Entre no Leitor de Exames</a> para sincronizar entre aparelhos.';
+    var CONVITE = '<button type="button" data-conta-entrar class="underline">Entre na sua conta</button> para sincronizar entre aparelhos.';
+    var conta = window.MagoConta;
+    if (!conta) { mostrarStatus('Salvos neste navegador.'); return; }
+    var fsMod = null, parar = null;
 
-    async function sincronizar() {
-        if (!(await haSessaoFirebase())) { mostrarStatus('Salvos neste navegador. ' + CONVITE); return; }
-        var V = 'https://www.gstatic.com/firebasejs/11.6.1/';
-        var resp = await fetch('/.netlify/functions/get-firebase-config');
-        if (!resp.ok) throw new Error('config');
-        var cfg = await resp.json();
-        if (!cfg || !cfg.apiKey) throw new Error('config');
-        var m = await Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-auth.js'), import(V + 'firebase-firestore.js')]);
-        var fa = m[0], fauth = m[1], fs = m[2];
-        var app = fa.getApps().length ? fa.getApp() : fa.initializeApp(cfg);
-        var auth = fauth.getAuth(app), db = fs.getFirestore(app);
-        var parar = null;
-        fauth.onAuthStateChanged(auth, async function (user) {
+    function sincronizar() {
+        var timer = null;
+        conta.aoMudar(async function (user, estado) {
             if (parar) { parar(); parar = null; }
             aoMudar = null;
-            if (!user) { mostrarStatus('Salvos neste navegador. ' + CONVITE); return; }
+            if (!user) { mostrarStatus(estado === 'indisponivel' ? 'Salvos neste navegador.' : 'Salvos neste navegador. ' + CONVITE); return; }
+            var fs, db;
+            try {
+                var f = await conta.carregar();
+                fs = fsMod || (fsMod = await import(conta.VERSAO_FIREBASE + 'firebase-firestore.js'));
+                db = fs.getFirestore(f.app);
+            } catch (e) { mostrarStatus('Salvos neste navegador (não foi possível acessar a conta).'); return; }
+            if (conta.usuario() !== user) return; // saiu ou trocou de conta enquanto carregava
             var ref = fs.doc(db, 'usuarios', user.uid, 'preferencias', 'favoritos');
-            var timer = null;
             function enviar(v) {
                 clearTimeout(timer);
                 timer = setTimeout(function () {
@@ -178,6 +159,7 @@
             }
             try {
                 var snap = await fs.getDoc(ref);
+                if (conta.usuario() !== user) return;
                 var remota = snap.exists() && Array.isArray(snap.data().lista) ? snap.data().lista.filter(function (x) { return typeof x === 'string'; }) : null;
                 var jaSincronizado = localStorage.getItem(CHAVE_SYNC) === user.uid;
                 var nova;
@@ -206,5 +188,5 @@
             }
         });
     }
-    sincronizar().catch(function () { mostrarStatus('Salvos neste navegador.'); });
+    sincronizar();
 })();
